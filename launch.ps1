@@ -33,7 +33,10 @@ try {
     if (-not $locked) { throw '另一个启动操作仍在进行，请稍后重试。' }
     if (-not (Test-Viewer)) {
         if (-not (Test-Path -LiteralPath (Join-Path $root 'dist\index.html'))) { throw '找不到网页文件，请先完成项目构建。' }
-        $node = (Get-Command node.exe -ErrorAction SilentlyContinue).Source
+        $node = Join-Path $root 'runtime\node.exe'
+        if (-not (Test-Path -LiteralPath $node -PathType Leaf)) {
+            $node = (Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+        }
         if (-not $node) { throw '未找到 Node.js。请从 https://nodejs.org/ 安装 Node.js 24 LTS，然后重新启动查看器。' }
         $logDir = Join-Path $root 'test-results\launcher'
         New-Item -ItemType Directory -Force -Path $logDir | Out-Null

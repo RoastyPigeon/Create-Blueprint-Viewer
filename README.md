@@ -1,5 +1,7 @@
 # 机械动力蓝图查看器
 
+**[下载 Windows 便携版（x64，解压即用）](https://github.com/RoastyPigeon/Create-Blueprint-Viewer/releases/download/v1.0.0/CreateBlueprintViewer-1.0.0-windows-portable-x64.zip)** · [标准版（需 Node.js）](https://github.com/RoastyPigeon/Create-Blueprint-Viewer/releases/download/v1.0.0/CreateBlueprintViewer-1.0.0-windows.zip) · [全部版本和校验文件](https://github.com/RoastyPigeon/Create-Blueprint-Viewer/releases)
+
 给《我的世界》机械动力（Create）玩家做的本地蓝图工作台。不用启动游戏，打开浏览器就能把 `.nbt` 蓝图翻过来剖开看、顺着传动轴查动力、摸红石信号、摊开配方树算产能，也能直接动手改几块再导回游戏蓝图桌。
 
 蓝图在设备上解析。浏览器会保存最近打开的 5 份蓝图副本，方便原文件移走后继续查看。用完公用电脑，记得在「蓝图列表 → 最近」移除记录，并单独清理不再需要的草稿和资源缓存。
@@ -14,10 +16,13 @@
 
 ### 1. 启动查看器（Windows 本地版）
 
-1. 首次使用可以直接按下方「从源码构建与本地开发」运行。若已提供预编译包，可前往本仓库的 [Releases](https://github.com/RoastyPigeon/Create-Blueprint-Viewer/releases) 下载最新的 Windows 压缩包，解压到可写的文件夹。先安装 [Node.js](https://nodejs.org/)（推荐 24 LTS，也可用 22.18 及以上的 22.x）。
+1. 选一个压缩包，完整解压到可写的文件夹。不要直接在压缩包里启动。
+   - **便携版**适合大多数 Windows x64 玩家。自带 Node.js 24.24.0，保留 `runtime` 文件夹即可，无需安装或配置环境。运行时许可见 `runtime/LICENSE`。
+   - **标准版**体积更小，适合已经装过 [Node.js](https://nodejs.org/) 的玩家。推荐 24 LTS，也支持 22.18 及以上的 22.x。
 2. 双击目录里的 `launch.vbs` 启动（也可以用 `start.cmd`）。服务就绪后会自动用默认浏览器打开 `http://127.0.0.1:4173`。
    - 重复双击会复用已启动的服务，浏览器会再开一个标签页。
    - 关掉网页后本地服务仍会留在后台方便再次打开，重启电脑后重新双击即可，不会添加开机自启。
+   - 如果旧版仍在后台占用 4173 端口，重启电脑后再从新文件夹启动。
 
 > 使用 macOS / Linux，或者想自己改代码运行，见下方「从源码构建」。
 
