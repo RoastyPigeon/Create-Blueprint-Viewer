@@ -1,0 +1,18 @@
+{
+  "version": "Minecraft 1.20.1 · Forge 47.4.13 · Create 6.0.8",
+  "schematicsDirectory": "D:/your-instance/schematics",
+  "resources": [
+    {
+      "name": "Minecraft 1.20.1",
+      "path": "D:/your-instance/client.jar"
+    },
+    {
+      "name": "Create 6.0.8",
+      "path": "D:/your-instance/mods/create-1.20.1-6.0.8.jar"
+    },
+    {
+      "name": "创意传动 1.2.4",
+      "path": "D:/your-instance/mods/create_connected-1.2.4-mc1.20.1-all.jar"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+/* The wood tiles come from the approved local UI prototype. Keep their pixels square. */
+:root[data-theme=brass] {
+  --bg:#201b19; --panel:#39291e; --panel-raised:#33271e; --field:#251b15; --inset:#181511;
+  --line:#67503a; --border:#927251; --button:#554332; --button-hover:#745837;
+  --text:#fff9ea; --muted:#eadbc5; --faint:#dac4a5; --accent:#ffda86; --accent-soft:#ffe2a2;
+  --accent-bg:#513820; --header:#422814; --title-ink:#ffdf9b; --rail:#30251c; --dial:#171916de;
+  --heading:#231a14; --heading-ink:#ffda86; --surface:#30251c; --surface-hover:#534031;
+  --wood:url('./brass-metal.png'); --glow:0 0 3px #ff7c20,0 0 8px #ff5e00;
+}
+:root[data-theme=brass] :is(#app>header,.ponder-cap,.dialog-cap) {
+  background:#b6a18d var(--wood) left center/96px 64px repeat; background-blend-mode:multiply;
+  image-rendering:pixelated;
+  box-shadow:inset 0 2px #ffe09a,inset 0 5px #b97b30,inset 0 7px #241609,inset 0 -2px #71451e,inset 0 -5px #daa14a,inset 0 -7px #251607;
+}
+:root[data-theme=brass] #app>footer { background:var(--rail); box-shadow:inset 0 -2px #ae7339 }
+:root[data-theme=brass] :is(aside.right,.rt-sum,.rt-chooser,.ponder-shell,.edit-dialog,.resume-dialog,.walk-help-card,.feedback-dialog) {
+  background:#432a18 var(--wood) left top/80px 64px repeat;
+  image-rendering:pixelated;
+}
+:root[data-theme=brass] aside.right>section { border-color:#241709ab; text-shadow:0 1px 2px #180e09 }
+:root[data-theme=brass] aside.right>section>h2 { border-left:3px solid #cd965a }
+:root[data-theme=brass] #blueprint-title:not([hidden]) {
+  display:flex; align-items:center; min-width:0; gap:4px; padding:0 4px;
+  background:#26170f; border:2px solid #4b3022; box-shadow:inset 2px 2px #936349,inset -2px -2px #53392d;
+}
+:root[data-theme=brass] #blueprint-name {
+  position:relative; font:600 14px/32px "Segoe UI","Microsoft YaHei",sans-serif; letter-spacing:1px;
+  padding:0 10px; background:linear-gradient(#ffffff10,transparent 52%,#28160620),repeating-linear-gradient(90deg,#523528 0 3px,#56392b 3px 12px);
+  border-inline:3px solid #89634d; color:#fff1af; text-shadow:var(--glow);
+}
+:root[data-theme=brass] header #close {padding:2px 6px; background:transparent; color:var(--accent); border:0}
+:root[data-theme=brass] header #close:hover {background:var(--button)}
+:root[data-theme=brass] .slice-panel .layer-label {
+  position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden;
+}
+:root[data-theme=brass] .layer-tubes {
+  display:flex; align-items:center; grid-row:1; grid-column:3; gap:4px;
+  font:bold 24px/1 Consolas,monospace; font-variant-numeric:tabular-nums; color:#fff1af; text-shadow:var(--glow);
+}
+:is(.layer-tubes,:root[data-theme=brass] .rt-digits)>span {
+  position:relative; display:grid; place-items:center; width:24px; height:36px; margin-bottom:6px;
+  background:linear-gradient(90deg,#684835,#493128 14%,#55392b 72%,#694936);
+  box-shadow:inset 0 0 0 2px #ffbb8044,inset 3px 4px #ffdbb51c,inset 0 -4px #3a251c;
+}
+:is(.layer-tubes,:root[data-theme=brass] .rt-digits)>span::after {
+  content:""; position:absolute; top:100%; left:0; width:100%; height:6px;
+  background:linear-gradient(90deg,#402e26 8%,#815e4c 8% 22%,#5f4233 22% 73%,#8b6854 73% 90%,#35251e 90%);
+  box-shadow:inset 0 -2px #291c15;
+}
+@media(max-width:1240px){:root[data-theme=brass] .brand small{display:none}}

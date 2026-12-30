@@ -1,0 +1,102 @@
+{
+  "profiles": [
+    {
+      "id": "mc1201",
+      "version": "Minecraft 1.20.1 · Forge · Create 6.0.8 · 创意传动 1.2.4",
+      "resources": [
+        {
+          "id": 0,
+          "name": "Minecraft 1.20.1",
+          "filename": "minecraft-1.20.1.jar",
+          "size": 23028853,
+          "sha256": "56b71336d2b4fdffd197f56595b0da93e32a946f78f382a299b8f4b92758bb0f",
+          "url": "https://piston-data.mojang.com/v1/objects/0c3ec587af28e5a785c0b4a7b8a30f9a8f78f838/client.jar",
+          "source": "Mojang"
+        },
+        {
+          "id": 1,
+          "name": "Forge 47.4.13",
+          "filename": "forge-1.20.1-47.4.13-universal.jar",
+          "size": 2506787,
+          "sha256": "1d379ae985fbe84f46f5b632ce9344a2678032480b394f7c4d8ecfcf5fba6d4d",
+          "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.13/forge-1.20.1-47.4.13-universal.jar",
+          "source": "Forge Maven"
+        },
+        {
+          "id": 2,
+          "name": "Create 6.0.8",
+          "filename": "create-6.0.8.jar",
+          "size": 19170905,
+          "sha256": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0",
+          "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/8amzvn9x/create-1.20.1-6.0.8.jar",
+          "source": "Modrinth"
+        },
+        {
+          "id": 3,
+          "name": "创意传动 1.2.4",
+          "filename": "create_connected-1.2.4-mc1.20.1-all.jar",
+          "size": 6791080,
+          "sha256": "f7819e5e2e2e8f2c11284b4fadfaa10f9c05e637f056a8a60e21e9e50661de73",
+          "url": "https://cdn.modrinth.com/data/Vg5TIO6d/versions/WVKJEmNH/create_connected-1.2.4-mc1.20.1-all.jar",
+          "source": "Modrinth"
+        }
+      ],
+      "language": {
+        "name": "原版中文名称",
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/af628ec0e7977ec2f07c917d51413b4618a8cfcc/assets/minecraft/lang/zh_cn.json",
+        "size": 393625,
+        "sha256": "c616a1045dc81de84ff1a3507f653a400c09da196153a8c968b0539efc46a9ec",
+        "source": "GitHub 语言镜像"
+      }
+    },
+    {
+      "id": "mc1211",
+      "version": "Minecraft 1.21.1 · NeoForge · Create 6.0.10 · 创意传动 1.3.4",
+      "resources": [
+        {
+          "id": 0,
+          "name": "Minecraft 1.21.1",
+          "filename": "minecraft-1.21.1.jar",
+          "size": 26836906,
+          "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+          "url": "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+          "source": "Mojang"
+        },
+        {
+          "id": 1,
+          "name": "NeoForge 21.1.264",
+          "filename": "neoforge-21.1.264-universal.jar",
+          "size": 3558897,
+          "sha256": "dd8680641ad05f3d796a77829c682ee999e3907e3dae77074c39ee804dc33411",
+          "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.264/neoforge-21.1.264-universal.jar",
+          "source": "NeoForged Maven"
+        },
+        {
+          "id": 2,
+          "name": "Create 6.0.10",
+          "filename": "create-6.0.10.jar",
+          "size": 19123767,
+          "sha256": "ef87fe5709f1ba1f5b8bb20a2925b5afb4669e178fd6d8bf10c167759eefe37a",
+          "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/UjX6dr61/create-1.21.1-6.0.10.jar",
+          "source": "Modrinth"
+        },
+        {
+          "id": 3,
+          "name": "创意传动 1.3.4",
+          "filename": "create_connected-1.3.4-mc1.21.1.jar",
+          "size": 6806594,
+          "sha256": "3b270005503a0bad5912d20e58414e1e627cc394bb0bf34f9dd07c4bc2116ffe",
+          "url": "https://cdn.modrinth.com/data/Vg5TIO6d/versions/nu0SRAzo/create_connected-1.3.4-mc1.21.1.jar",
+          "source": "Modrinth"
+        }
+      ],
+      "language": {
+        "name": "原版中文名称",
+        "url": "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/aef047f783f44424a591eeecf6b230d5bb0c8095/assets/minecraft/lang/zh_cn.json",
+        "size": 441482,
+        "sha256": "11ab9aa49010507c32b4fa1f710645c580fd3c2096e3b87a8a1964cb93006a4d",
+        "source": "GitHub 语言镜像"
+      }
+    }
+  ]
+}

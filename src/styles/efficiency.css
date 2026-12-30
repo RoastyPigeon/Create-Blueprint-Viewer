@@ -1,0 +1,80 @@
+#selection-efficiency .efficiency-card {min-width:0}
+#selection-efficiency .fan-site-picker {min-width:0; width:100%; font-size:12px; margin:3px 0}
+#selection-efficiency .fan-site-picker + div {display:grid; gap:4px; min-width:0}
+#selection-efficiency .efficiency-tiers {grid-template-columns:repeat(auto-fit,minmax(min(100%,144px),1fr))}
+#selection-efficiency .fan-site-picker + div summary {font-size:12px; cursor:pointer; color:var(--accent-soft)}
+.rate-leaders {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#app .rate-leaders canvas {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#app .rate-leaders button.rate-hit {
+  pointer-events: auto;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 39px;
+  padding: 0;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  border: none;
+  cursor: pointer;
+}
+.rate-pager {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 36px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  color: var(--text);
+  padding: 3px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.rate-pager button {
+  padding: 2px 9px;
+  font-size: 16px;
+}
+.rt-locations {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#selection-efficiency .rate-split {
+  margin: 4px 0;
+  padding: 4px 9px;
+  font-size: 12px;
+  color: var(--accent-soft);
+}
+
+/* The sidebar changes the canvas width independently of the window. */
+@container (max-width: 740px) {
+ .rate-pager { left:auto; right:92px; transform:none; bottom:44px; }
+ .workspace:has(.rate-leaders:not([hidden]) .rate-pager:not([hidden])) .overlay-legends {
+   max-width:min(265px, calc(100% - 282px));
+ }
+}
+@container (max-width: 488px) {
+ .rate-pager {right:auto;left:8px;bottom:8px;gap:3px}
+ .workspace:has(.rate-leaders:not([hidden]) .rate-pager:not([hidden])) .overlay-legends {
+   max-width:calc(100% - 104px);bottom:56px;left:8px;
+ }
+}
+@container (max-width: 360px) {
+ .workspace:has(.rate-leaders:not([hidden]) .rate-pager:not([hidden])) .viewport-hint {bottom:86px;right:6px}
+}

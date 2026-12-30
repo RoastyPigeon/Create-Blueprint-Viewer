@@ -1,0 +1,128 @@
+/* One geometry for mixed action rows, independent of the skin. Only size
+   direct controls, never buttons in a nested menu or a multi-line message.
+   Each density sets the height once for both buttons and native pickers. */
+:is(.header-actions, .view-tools, .view-toolbar .tool-group, .ponder-player .ponder-actions,
+    .rb-bar, .clipboard-nav, .efficiency-heat) {
+  align-items: center;
+  & > :is(button, select, .walk-option),
+  & > :is(.appearance, .segmented) > :is(button, select) {
+    box-sizing: border-box;
+    height: var(--row-height, 32px);
+    margin-block: 0;
+  }
+}
+.view-toolbar .tool-group, .clipboard-nav { --row-height: var(--control-h); }
+.rb-bar, .efficiency-heat { --row-height: 24px; }
+
+/* The same native inputs keep their labels, focus, batch drag and indeterminate state. */
+:root[data-theme] {
+  --switch-on:#76d6a1; --switch-off:#333839;
+  --switch-grip:#cdc8b9; --switch-round:0px; --active-face:var(--accent);
+  --plate:var(--heading,var(--panel-raised));
+  --group-line:color-mix(in srgb,var(--border),transparent 20%);
+}
+:root[data-theme=classic] {
+  --switch-on:#78d4b0; --switch-grip:#e4eef1; --switch-round:12px;
+  --switch-off:#435566; --active-face:#9dcced;
+}
+:root[data-theme=blueprint] {--switch-on:#92d9ff; --switch-grip:#e3e1db}
+:root[data-theme=copper] {--switch-on:#62efc7; --switch-grip:#ffa978; --active-face:#91e6c6}
+:root[data-theme=andesite] {--switch-on:#a8df99; --switch-grip:#dadbc9}
+:root[data-theme=brass] {--switch-on:#ffbc53; --switch-grip:#e9ba77}
+:root[data-theme=rail] {--switch-on:#7be4f1; --switch-grip:#c7d3d9; --active-face:#a2e7f0}
+
+@media (forced-colors:none) {
+  :root[data-theme] :is(#app,.feedback-dialog) input[type=checkbox] {
+    --travel:15px; --knob:12px;
+    appearance:none; position:relative; display:inline-block; vertical-align:middle;
+    flex:0 0 auto; box-sizing:border-box; width:calc(var(--knob) + var(--travel) + 4px);
+    height:calc(var(--knob) + 4px); padding:0; margin:2px 0; cursor:pointer;
+    border:1px solid #0a1014; border-radius:var(--switch-round);
+    background:var(--switch-off); box-shadow:inset 0 2px #0005,0 1px #fff4;
+    &::before {
+      content:""; position:absolute; inset:1px auto auto 1px; width:var(--knob); height:var(--knob);
+      background:var(--switch-grip); border-radius:inherit;
+      box-shadow:inset 1px 1px #fff7,inset -2px -2px #0004,0 0 0 1px #111a;
+    }
+    &::after {
+      content:""; position:absolute; top:50%; right:4px; width:7px; height:2px;
+      background:#ced4d2; transform:translateY(-50%);
+    }
+    &:checked {background:var(--switch-on)}
+    &:checked::before {transform:translateX(var(--travel))}
+    &:checked::after {right:auto; left:6px; height:7px; width:2px; background:#132420}
+    &:indeterminate {background:repeating-linear-gradient(135deg,var(--switch-off) 0 3px,var(--switch-on) 3px 6px)}
+    &:indeterminate::before {transform:translateX(calc(var(--travel) / 2))}
+    &:indeterminate::after {display:none}
+    &:enabled:hover {outline:1px solid var(--text); outline-offset:1px}
+    &:disabled {opacity:.48; filter:grayscale(1); cursor:default}
+  }
+  :root[data-theme] #app :is(.dynamic-list,.network-batch) input[type=checkbox] {
+    --travel:12px; --knob:10px;
+    &:checked::after {left:5px}
+    &:not(:checked)::after {right:3px; width:6px}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    :is(#app,.feedback-dialog) input[type=checkbox]::before {transition:transform 110ms ease-out}
+  }
+  :root[data-theme] #app :is(#selection-postal,#network-legend) .postal-directions button[aria-pressed=true]:enabled,
+  :root[data-theme] #app :is(.side-tabs,.view-toolbar,.slice-controls) :is(button[aria-selected=true],button[aria-pressed=true],button[aria-checked=true],.axis-row label:has(input:checked)) {
+    color:#182025; background:var(--active-face); border-color:#151719;
+    box-shadow:inset 0 2px #fff6,inset 0 -3px #0004; text-shadow:none;
+  }
+  :root[data-theme] #app :is(.view-toolbar,.side-tabs,.slice-controls,.network-batch) :is(select,button):disabled {
+    opacity:.56; filter:grayscale(.85); box-shadow:none; cursor:default;
+  }
+  :root[data-theme] #app :is(input,select,button,summary):focus-visible {outline:2px solid var(--accent); outline-offset:2px}
+}
+
+/* Titles, separate control groups and the inventory of networks have distinct depth. */
+:root[data-theme] #app {
+  & .side-tabs {border-bottom:2px solid var(--frame,var(--line)); box-shadow:0 3px 5px #0004}
+  & aside.right>section[data-panel] {border-bottom:1px solid #090d1099; box-shadow:0 1px #fff2}
+  & .view-toolbar .tool-group {gap:4px}
+  & .view-toolbar .walk-option, & .kinetic-options label {gap:6px}
+  & .kinetic-options {gap:5px 10px; min-width:0}
+  & .kinetic-options label:has(input[type=checkbox]) {min-height:23px}
+  & #kinetic-settings {gap:9px}
+  & #kinetic-settings :is(.dynamic-panel,.kinetic-sim,.kinetic-brightness-fold,.kinetic-options:not(.kinetic-brightness)) {
+    padding:8px; margin-block:0; background:color-mix(in srgb,var(--inset) 74%,transparent);
+    border:1px solid var(--group-line); border-radius:var(--radius); box-shadow:inset 0 2px #0003;
+  }
+  & #kinetic-settings .kinetic-sim {gap:6px; margin-inline:0}
+  & #kinetic-settings .kinetic-sim.active {border-color:var(--accent)}
+  & .kinetic-sim-row :is(input,select,button) {min-height:26px; margin:0; border-radius:var(--radius)}
+  & .kinetic-sim-row button {flex:1 1 auto; padding-inline:4px; font-size:12px}
+  & .kinetic-sim-row:has(input[type=number]) button {flex:1 1 calc(25% - 4px)}
+  & .kinetic-sim-row input[type=number] {flex:1 1 52px; min-width:48px; background:var(--field); color:var(--text); border:1px solid var(--border)}
+  & .kinetic-sim-row select {flex:1 1 60px; min-width:60px; padding-inline:4px}
+  & .kinetic-sim-row span {font-size:11px; color:var(--muted); margin-right:3px}
+  & .kinetic-sim-row button[aria-pressed=true] {color:#182025; background:var(--active-face); border-color:var(--active-face)}
+  & aside .info-tip {color:var(--link-text)}
+  & aside .info-tip:hover {color:var(--text)}
+  & :is(.dynamic-panel,.kinetic-sim)>strong:first-child {color:var(--accent-soft); font-size:13px}
+  & .dynamic-list li {min-height:23px; padding-inline:3px}
+  & .dynamic-list li.current {background:var(--surface-hover); box-shadow:inset -3px 0 var(--accent)}
+  & .dynamic-list .kinetic-sim-link {color:var(--text)}
+  & .dynamic-list li:hover {background-color:#ffffff15}
+  & .network-batch {gap:4px}
+  & .network-batch button {flex:1 1 auto; padding:4px; border-radius:var(--radius); white-space:nowrap}
+  & .network-batch input[type=search] {flex-basis:100%; border-radius:var(--radius)}
+  & .slice-panel .ghost-option {gap:7px}
+}
+:root[data-theme=classic] #app {
+  & aside.right>section>h2 {
+    color:var(--accent-soft); padding:6px 9px; background:var(--plate);
+    border-left:3px solid var(--accent); border-radius:0 4px 4px 0;
+  }
+  & .side-tabs {padding-bottom:5px}
+  & .side-tabs button {border-radius:4px}
+}
+:root[data-theme]:not([data-theme=classic]) #app {
+  & :is(.network-batch button,.kinetic-options select,.kinetic-sim-row select,.kinetic-sim-row button:not([aria-pressed=true])) {
+    background:var(--face,var(--button)); color:var(--control-ink); border:1px solid var(--frame);
+    border-radius:0; box-shadow:var(--key-face);
+  }
+  & :is(.network-batch button,.kinetic-options select,.kinetic-sim-row button):enabled:hover {border-color:var(--accent)}
+  & .side-handle b {color:var(--control-ink)}
+}

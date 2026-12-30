@@ -1,0 +1,550 @@
+package blueprintviewer.exporter;
+// SPDX-License-Identifier: GPL-3.0-only
+import com.google.gson.*;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.level.block.state.properties.Property;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.SignalGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import java.lang.reflect.Proxy;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import java.util.zip.*;
+
+final class Export {
+    private static boolean busy;
+    private static String label = "导出查看器资源";
+    private static final long MIB = 1024L * 1024;
+    private static final Gson JSON = new GsonBuilder().serializeNulls().create();
+
+    static void addButton(SCREEN_EVENT event) {
+        var screen = event.getScreen();
+        if (!(screen instanceof TitleScreen || screen instanceof PauseScreen)) return;
+        if (screen instanceof TitleScreen) {
+            // No world on the title screen, so no recipes, tags or brewing table: only a hint, the button is in the pause menu.
+            var font = Minecraft.getInstance().font;
+            var hint = Component.literal("进入存档后按 Esc 可导出查看器资源");
+            var text = new net.minecraft.client.gui.components.StringWidget(6, 6, font.width(hint), 9, hint, font);
+            text.setColor(0xA0A0A0);
+            event.addListener(text);
+            return;
+        }
+        var button = Button.builder(Component.literal(busy ? "正在导出…" : label), Export::start)
+            .bounds(5, 5, 118, 20)
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("导出外观资源、绑定目标及当前世界的配方、标签和酿造表。同一天的资源包依次编号。")))
+            .build();
+        event.addListener(button);
+    }
+
+    private static String loaderVersion() { return LOADER_VERSION; }
+
+    private static String instanceName(Minecraft mc, String loader) {
+        return ExportName.instance(mc.gameDirectory.toPath(), mc.getLaunchedVersion(),
+            SharedConstants.getCurrentVersion().getName(), loader);
+    }
+
+    private static JsonObject worldRecipes(net.minecraft.server.MinecraftServer server) {
+        return snapshot(server.getRecipeManager(), server.registryAccess(), "world", BREWING_SERVER);
+    }
+
+    private static void start(Button button) {
+        if (busy) return;
+        var mc = Minecraft.getInstance();
+        var directory = mc.gameDirectory.toPath().resolve("blueprint-viewer-exports");
+        var manager = mc.getResourceManager();
+        busy = true;
+        button.setMessage(Component.literal("正在导出…"));
+        var server = mc.getSingleplayerServer();
+        var connection = mc.getConnection();
+        java.util.concurrent.CompletableFuture<JsonObject> recipes;
+        if (server != null) {
+            recipes = server.submit(() -> worldRecipes(server));
+        } else if (connection != null && mc.level != null) {
+            try {
+                recipes = java.util.concurrent.CompletableFuture.completedFuture(
+                    snapshot(connection.getRecipeManager(), mc.level.registryAccess(), "client", BREWING_CLIENT));
+            } catch (RuntimeException e) {
+                busy = false;
+                button.setMessage(Component.literal("读取配方失败，请重试"));
+                com.mojang.logging.LogUtils.getLogger().error("Cannot snapshot synchronized recipes", e);
+                return;
+            }
+        } else {
+            recipes = java.util.concurrent.CompletableFuture.completedFuture(null);
+        }
+        var catalog = catalog(mc);
+        String loader = loaderVersion();
+        String instance = instanceName(mc, loader);
+        Thread worker = new Thread(() -> {
+            try {
+                Path file = write(manager, directory, recipes.get(), catalog, instance, loader);
+                mc.execute(() -> {
+                    busy = false;
+                    label = "再次导出查看器资源";
+                    button.setMessage(Component.literal(label));
+                    net.minecraft.Util.getPlatform().openFile(file.getParent().toFile());
+                });
+            } catch (Exception e) {
+                com.mojang.logging.LogUtils.getLogger().error("Viewer resource export failed", e);
+                mc.execute(() -> {
+                    busy = false;
+                    label = "导出失败，点击重试";
+                    button.setMessage(Component.literal(label));
+                    button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(e.toString())));
+                });
+            }
+        }, "Blueprint viewer resource export");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    private static <T extends Comparable<T>> String value(Property<T> p, net.minecraft.world.level.block.state.BlockState state) {
+        return p.getName(state.getValue(p));
+    }
+
+    // Never consult a live world from the export worker. A neighbour-dependent answer is unknown.
+    private static final SignalGetter PROBE = (SignalGetter) Proxy.newProxyInstance(
+        Export.class.getClassLoader(), new Class<?>[]{SignalGetter.class},
+        (proxy, method, args) -> { throw new UnsupportedOperationException("world context required"); });
+    private static final Direction[] SIDES = {Direction.DOWN, Direction.UP, Direction.NORTH,
+        Direction.SOUTH, Direction.WEST, Direction.EAST};
+
+    private static int mask(BlockState state) {
+        try {
+            int result = state.isRedstoneConductor(PROBE, BlockPos.ZERO) ? 64 : 0;
+            for (int i = 0; i < SIDES.length; i++)
+                if (state.shouldCheckWeakPower(PROBE, BlockPos.ZERO, SIDES[i])) result |= 1 << i;
+            return result;
+        } catch (RuntimeException | LinkageError unavailable) {
+            return -1;
+        }
+    }
+
+    /** BlockHelper.hasBlockSolidSide: not leaves, and the collision shape fills the side. */
+    private static int solid(BlockState state) {
+        try {
+            // Tags are not loaded on the title screen.
+            if (state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock
+                || state.is(net.minecraft.tags.BlockTags.LEAVES)) return 0;
+            var shape = state.getCollisionShape(PROBE, BlockPos.ZERO);
+            int result = 0;
+            for (int i = 0; i < SIDES.length; i++)
+                if (net.minecraft.world.level.block.Block.isFaceFull(shape, SIDES[i])) result |= 1 << i;
+            return result;
+        } catch (RuntimeException | LinkageError unavailable) {
+            return -1;
+        }
+    }
+
+    static JsonElement table(net.minecraft.world.level.block.Block block, java.util.function.ToIntFunction<BlockState> mask) {
+        var states = block.getStateDefinition().getPossibleStates();
+        int[] masks = new int[states.size()];
+        boolean uniform = true;
+        for (int i = 0; i < states.size(); i++) {
+            masks[i] = mask.applyAsInt(states.get(i));
+            if (masks[i] != masks[0]) uniform = false;
+        }
+        if (uniform) return new JsonPrimitive(masks[0]);
+        // Keys name only the properties that change the result (large packs have blocks with thousands of states);
+        // the viewer reads which properties to match from the keys themselves.
+        var kept = new ArrayList<Property<?>>(block.getStateDefinition().getProperties());
+        for (var p : List.copyOf(kept)) {
+            kept.remove(p);
+            var seen = new HashMap<String, Integer>();
+            for (int i = 0; i < states.size(); i++) {
+                Integer old = seen.putIfAbsent(key(states.get(i), kept), masks[i]);
+                if (old != null && old != masks[i]) { kept.add(p); break; }
+            }
+        }
+        JsonObject variants = new JsonObject();
+        for (int i = 0; i < states.size(); i++) variants.addProperty(key(states.get(i), kept), masks[i]);
+        return variants;
+    }
+
+    private static String key(BlockState state, Collection<Property<?>> properties) {
+        var fields = new TreeSet<String>();
+        for (var p : properties) fields.add(p.getName() + "=" + value(p, state));
+        return String.join(",", fields);
+    }
+
+    /** Tag name to member ids, members resolved by the game. */
+    private static <T> JsonObject tagTable(net.minecraft.core.Registry<T> registry) {
+        JsonObject table = new JsonObject();
+        registry.getTags().forEach(pair -> {
+            JsonArray values = new JsonArray();
+            pair.getSecond().forEach(holder -> holder.unwrapKey().ifPresent(key -> values.add(key.location().toString())));
+            table.add(pair.getFirst().location().toString(), values);
+        });
+        return table;
+    }
+
+    private static <T> JsonArray ids(net.minecraft.core.Registry<T> registry) {
+        JsonArray list = new JsonArray();
+        registry.keySet().stream().map(ResourceLocation::toString).sorted().forEach(list::add);
+        return list;
+    }
+
+    /** Shaped recipes (vanilla's class and mods extending it) keep their grid: width and height; callers keep empty cells as null. */
+    private static boolean shapedSize(net.minecraft.world.item.crafting.Recipe<?> recipe, JsonObject data) {
+        if (!(recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped)) return false;
+        data.addProperty("pattern_width", shaped.getWidth());
+        data.addProperty("pattern_height", shaped.getHeight());
+        return true;
+    }
+
+    /** Recipe types some mods never register: fall back to the serializer's name. */
+    private static String recipeType(net.minecraft.world.item.crafting.Recipe<?> recipe) {
+        var type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
+        if (type == null) type = BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.getSerializer());
+        return type == null ? "unknown" : type.toString();
+    }
+
+    /** Ingredients and the result only, marked viewer_fallback; null when the recipe has no fixed result. */
+    private static JsonObject basicRecipe(net.minecraft.world.item.crafting.Recipe<?> recipe, net.minecraft.core.RegistryAccess registries) {
+        RECIPE_FALLBACK
+    }
+
+    /**
+     * The brewing stand as the game answers it: which stacks go in, what an input and an ingredient make,
+     * and whether Create's mixer brews the same thing (mixer: input, ingredient).
+     */
+    record Brewing(java.util.function.Predicate<net.minecraft.world.item.ItemStack> ingredient,
+                   java.util.function.Predicate<net.minecraft.world.item.ItemStack> input,
+                   java.util.function.BinaryOperator<net.minecraft.world.item.ItemStack> output,
+                   java.util.function.BiPredicate<net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack> mixer) {}
+
+    /**
+     * Create's PotionMixingRecipes (6.0.8 and 6.0.10) takes the vanilla potion and container mixes, and of the loader's
+     * brewing recipes only the plain BrewingRecipe class: its output a potion, splash or lingering bottle, its input
+     * matching one of those bottles, the input fluid taken from the input's first stack. A mod's own IBrewingRecipe class
+     * works in the brewing stand but not in the mixer.
+     */
+    private static boolean createTakes(net.minecraft.world.item.crafting.Ingredient in, net.minecraft.world.item.ItemStack out,
+                                       net.minecraft.world.item.ItemStack probed) {
+        var bottles = List.of(net.minecraft.world.item.Items.POTION, net.minecraft.world.item.Items.SPLASH_POTION, net.minecraft.world.item.Items.LINGERING_POTION);
+        if (!bottles.contains(out.getItem()) || bottles.stream().noneMatch(b -> in.test(new net.minecraft.world.item.ItemStack(b)))) return false;
+        var first = in.getItems();
+        return first.length > 0 && stackId(first[0]).equals(stackId(probed));
+    }
+
+    BREWING_HELPER
+
+    /** Viewer id of a stack: the item, plus "@potion" when it carries one ("minecraft:potion@minecraft:swiftness"). */
+    private static String stackId(net.minecraft.world.item.ItemStack stack) {
+        String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        String potion = POTION_OF_STACK;
+        return potion == null || potion.equals("minecraft:empty") ? id : id + "@" + potion;
+    }
+
+    /**
+     * Brewing recipes are registered in game code, not data files: probe every input (potion items in every potion,
+     * other items as they are) against every ingredient. This covers vanilla mixes, mods' mixes and the loader's brewing recipes.
+     */
+    private static JsonArray brewing(Brewing brewing, net.minecraft.core.RegistryAccess registries) {
+        JsonArray out = new JsonArray();
+        var ingredients = new ArrayList<net.minecraft.world.item.ItemStack>();
+        var inputs = new ArrayList<net.minecraft.world.item.ItemStack>();
+        var potions = registries.registryOrThrow(net.minecraft.core.registries.Registries.POTION);
+        for (var item : BuiltInRegistries.ITEM) {
+            var plain = new net.minecraft.world.item.ItemStack(item);
+            try { if (brewing.ingredient().test(plain)) ingredients.add(plain); } catch (RuntimeException ignored) { }
+            var candidates = new ArrayList<net.minecraft.world.item.ItemStack>();
+            if (item instanceof net.minecraft.world.item.PotionItem)
+                potions.holders().forEach(potion -> candidates.add(POTION_STACK));
+            else candidates.add(plain);
+            // A potion item without a potion (1.20.1 registers "minecraft:empty") is the uncraftable potion.
+            candidates.removeIf(stack -> stack.getItem() instanceof net.minecraft.world.item.PotionItem && !stackId(stack).contains("@"));
+            for (var stack : candidates) try { if (brewing.input().test(stack)) inputs.add(stack); } catch (RuntimeException ignored) { }
+        }
+        var seen = new HashSet<String>();
+        for (var input : inputs) {
+            String from = stackId(input);
+            for (var ingredient : ingredients) {
+                net.minecraft.world.item.ItemStack result;
+                try { result = brewing.output().apply(input.copy(), ingredient.copy()); } catch (RuntimeException e) { continue; }
+                if (result == null || result.isEmpty()) continue;
+                String to = stackId(result), with = BuiltInRegistries.ITEM.getKey(ingredient.getItem()).toString();
+                if (to.equals(from) || !seen.add(from + " " + with)) continue;
+                JsonObject mix = new JsonObject();
+                mix.addProperty("input", from);
+                mix.addProperty("ingredient", with);
+                mix.addProperty("output", to);
+                if (result.getCount() != 1) mix.addProperty("count", result.getCount());
+                try { if (!brewing.mixer().test(input, ingredient)) mix.addProperty("mixer", false); } catch (RuntimeException e) { mix.addProperty("mixer", false); }
+                out.add(mix);
+            }
+        }
+        return out;
+    }
+
+    private static JsonObject snapshot(net.minecraft.world.item.crafting.RecipeManager manager,
+            net.minecraft.core.RegistryAccess registries, String source, Brewing brewingStand) {
+        JsonObject result = new JsonObject();
+        JsonObject entries = new JsonObject();
+        int skipped = 0;
+        for (var entry : manager.getRecipes()) {
+            RECIPE_UNWRAP
+            JsonObject data;
+            try {
+                RECIPE_ENCODE
+                data = encoded;
+            } catch (ReflectiveOperationExceptionOrRuntime e) {
+                // Some mods' serializers cannot write their own recipes; keep what every recipe can say.
+                try { data = basicRecipe(recipe, registries); } catch (RuntimeException again) { data = null; }
+                if (data == null) {
+                    skipped++;
+                    com.mojang.logging.LogUtils.getLogger().debug("Cannot export recipe {}", id, e);
+                    continue;
+                }
+            }
+            data.addProperty("type", recipeType(recipe));
+            // The type groups recipes by machine; the serializer says whose format the fields are in.
+            var serializer = BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.getSerializer());
+            if (serializer != null) data.addProperty("serializer", serializer.toString());
+            entries.add(id.toString(), data);
+        }
+        result.addProperty("source", source);
+        result.addProperty("skipped", skipped);
+        result.addProperty("count", entries.size());
+        // Every item and fluid tag as the active world or synchronized client has them (datapacks and scripts included).
+        var items = registries.registryOrThrow(net.minecraft.core.registries.Registries.ITEM);
+        var fluids = registries.registryOrThrow(net.minecraft.core.registries.Registries.FLUID);
+        JsonObject tags = new JsonObject(), itemTags = tagTable(items);
+        if (!itemTags.has("create:packages")) itemTags.add("create:packages", new JsonArray());
+        tags.add("item", itemTags);
+        tags.add("fluid", tagTable(fluids));
+        result.add("tags", tags);
+        JsonObject registry = new JsonObject();
+        registry.add("items", ids(items));
+        registry.add("fluids", ids(fluids));
+        result.add("registry", registry);
+        result.add("entries", entries);
+        try {
+            JsonObject table = new JsonObject();
+            table.add("mixes", brewing(brewingStand, registries));
+            JsonObject colors = new JsonObject(), names = new JsonObject();
+            // Colours, and each potion's language key suffix (item.minecraft.potion.effect.<name>), which mods need not match the id.
+            registries.registryOrThrow(net.minecraft.core.registries.Registries.POTION).holders().forEach(potion ->
+                potion.unwrapKey().ifPresent(key -> {
+                    try { colors.addProperty(key.location().toString(), POTION_COLOR & 0xFFFFFF); } catch (RuntimeException ignored) { }
+                    try { names.addProperty(key.location().toString(), POTION_NAME); } catch (RuntimeException ignored) { }
+                }));
+            table.add("colors", colors);
+            table.add("names", names);
+            result.add("brewing", table);
+        } catch (RuntimeException | LinkageError e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Cannot export brewing recipes", e);
+        }
+        return result;
+    }
+
+    // Only sample containers that advertise Create's contract. Never add the probe to a level.
+    private static void measure(Class<?> contract, net.minecraft.world.level.block.EntityBlock provider,
+                                BlockState state, JsonObject profile) throws ReflectiveOperationException {
+        var probe = provider.newBlockEntity(BlockPos.ZERO, state);
+        if (!contract.isInstance(probe)) return;
+        var axis = (Direction.Axis) contract.getMethod("getMainConnectionAxis").invoke(probe);
+        int max = (int) contract.getMethod("getMaxWidth").invoke(probe);
+        if (max < 1 || max > 64) return;
+        var length = contract.getMethod("getMaxLength", Direction.Axis.class, int.class);
+        JsonArray limits = new JsonArray();
+        for (int width = 1; width <= max; width++) {
+            int n = (int) length.invoke(probe, axis, width);
+            if (n < 1 || n > 4096) return;
+            limits.add(n);
+        }
+        profile.add(axis.name().toLowerCase(Locale.ROOT), limits);
+    }
+
+    private static JsonObject catalog(Minecraft mc) {
+        var out = new JsonObject();
+        var names = new JsonObject();
+        var items = new JsonObject();
+        var structures = new JsonObject();
+        out.addProperty("language", mc.getLanguageManager().getSelected());
+        out.add("names", names);
+        out.add("blockItems", items);
+        out.add("structures", structures);
+        out.add("bindings", Bindings.snapshot(mc));
+        for (var item : BuiltInRegistries.ITEM) {
+            try {
+                var stack = item.getDefaultInstance();
+                if (stack.isEmpty()) continue;
+                String name = stack.getHoverName().getString();
+                if (!name.isBlank() && name.length() <= 512 && !name.equals(stack.getDescriptionId()))
+                    names.addProperty(BuiltInRegistries.ITEM.getKey(item).toString(), name);
+            } catch (RuntimeException | LinkageError ignored) { /* A custom stack may require a world. */ }
+        }
+        Class<?> contract = null;
+        try {
+            contract = Class.forName("com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer");
+        } catch (ClassNotFoundException | LinkageError ignored) { /* Create is optional. */ }
+        for (var block : BuiltInRegistries.BLOCK) {
+            String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+            try {
+                var item = block.asItem();
+                if (item != net.minecraft.world.item.Items.AIR)
+                    items.addProperty(id, BuiltInRegistries.ITEM.getKey(item).toString());
+            } catch (RuntimeException | LinkageError ignored) { /* No portable item form. */ }
+            if (contract == null || !(block instanceof net.minecraft.world.level.block.EntityBlock provider)) continue;
+            var profile = new JsonObject();
+            try {
+                var type = (Class<?>) block.getClass().getMethod("getBlockEntityClass").invoke(block);
+                if (!contract.isAssignableFrom(type)) continue;
+                var state = block.defaultBlockState();
+                measure(contract, provider, state, profile);
+                for (var property : state.getProperties()) {
+                    if (!property.getName().equals("axis") || property.getValueClass() != Direction.Axis.class) continue;
+                    @SuppressWarnings("unchecked") var axis = (Property<Direction.Axis>) property;
+                    for (var value : axis.getPossibleValues())
+                        if (value != state.getValue(axis)) measure(contract, provider, state.setValue(axis, value), profile);
+                }
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) { /* Keep usable axes. */ }
+            if (profile.size() > 0) structures.add(id, profile);
+        }
+        return out;
+    }
+
+    private static Path write(ResourceManager manager, Path directory, JsonObject recipes, JsonObject catalog, String instance, String loader) throws IOException {
+        Files.createDirectories(directory);
+        Path temp = Files.createTempFile(directory, ".export-", ".tmp");
+        try {
+            long total = 0;
+            var game = SharedConstants.getCurrentVersion();
+            JsonObject defaults = new JsonObject();
+            JsonObject conductors = new JsonObject(), solids = new JsonObject();
+            for (var block : BuiltInRegistries.BLOCK) {
+                var state = block.defaultBlockState();
+                JsonObject fields = new JsonObject();
+                for (var property : state.getProperties()) fields.addProperty(property.getName(), value(property, state));
+                conductors.add(BuiltInRegistries.BLOCK.getKey(block).toString(), table(block, Export::mask));
+                solids.add(BuiltInRegistries.BLOCK.getKey(block).toString(), table(block, Export::solid));
+                defaults.add(BuiltInRegistries.BLOCK.getKey(block).toString(), fields);
+            }
+            try (var zip = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(temp)))) {
+                JsonObject version = new JsonObject();
+                version.addProperty("id", game.getName());
+                version.addProperty("world_version", game.getDataVersion().getVersion());
+                total += jsonEntry(zip, "version.json", version);
+                total += jsonEntry(zip, "blueprint-viewer/defaults.json", defaults);
+                total += jsonEntry(zip, "blueprint-viewer/catalog-v2.json", catalog);
+                total += jsonEntry(zip, "blueprint-viewer/conduction-v1.json", conductors);
+                total += jsonEntry(zip, "blueprint-viewer/solid-sides-v1.json", solids);
+                if (recipes != null) {
+                    var tags = recipes.remove("tags").getAsJsonObject();
+                    for (String kind : List.of("item", "fluid")) {
+                        String folder = kind.equals("item") ? "ITEM_TAG_FOLDER" : "FLUID_TAG_FOLDER";
+                        for (var tag : tags.getAsJsonObject(kind).entrySet()) {
+                            int colon = tag.getKey().indexOf(':');
+                            JsonObject file = new JsonObject();
+                            file.addProperty("replace", true);
+                            file.add("values", tag.getValue());
+                            total += jsonEntry(zip, "data/" + tag.getKey().substring(0, colon) + "/tags/" + folder + "/"
+                                + tag.getKey().substring(colon + 1) + ".json", file);
+                        }
+                    }
+                    total += jsonEntry(zip, "blueprint-viewer/registry-v1.json", recipes.remove("registry").getAsJsonObject());
+                    if (recipes.has("brewing")) total += jsonEntry(zip, "blueprint-viewer/brewing-v1.json", recipes.remove("brewing").getAsJsonObject());
+                    var entries = recipes.remove("entries").getAsJsonObject();
+                    total += jsonEntry(zip, "blueprint-viewer/recipes-v1.json", recipes);
+                    for (var entry : entries.entrySet()) {
+                        String path = "data/" + entry.getKey().replace(":", "/recipes/") + ".json";
+                        total += jsonEntry(zip, path, entry.getValue().getAsJsonObject());
+                        if (total > 380*MIB) throw new IOException("配方超过查看器容量。");
+                    }
+                }
+                for (String prefix : List.of("blockstates", "models", "textures", "lang")) {
+                    var entries = manager.listResources(prefix, Export::wanted);
+                    for (var entry : entries.entrySet()) {
+                        var id = entry.getKey();
+                        String path = "assets/" + id.getNamespace() + "/" + id.getPath();
+                        if (prefix.equals("lang")) {
+                            JsonObject merged = new JsonObject();
+                            // A pack layer whose language file is empty or broken is skipped, as the game skips it.
+                            for (Resource resource : manager.getResourceStack(id)) {
+                                try (var reader = resource.openAsReader()) {
+                                    var layer = JsonParser.parseReader(reader);
+                                    if (layer.isJsonObject()) layer.getAsJsonObject().entrySet().forEach(e -> merged.add(e.getKey(), e.getValue()));
+                                } catch (RuntimeException unreadable) { /* skip this layer */ }
+                            }
+                            total += jsonEntry(zip, path, merged);
+                        } else if (prefix.equals("models")) {
+                            byte[] bytes;
+                            try (var input = entry.getValue().open()) { bytes = input.readAllBytes(); }
+                            total += copy(zip, path, new ByteArrayInputStream(bytes));
+                            total += lowerModel(manager, id, path, bytes, zip);
+                        } else {
+                            try (var input = entry.getValue().open()) { total += copy(zip, path, input); }
+                            if (path.endsWith(".png")) {
+                                var meta = manager.getResource(id.withSuffix(".mcmeta"));
+                                if (meta.isPresent()) {
+                                    try (var input = meta.get().open()) { total += copy(zip, path+".mcmeta", input); }
+                                }
+                            }
+                        }
+                        if (total > 380*MIB) throw new IOException("当前实例的模型和贴图超过查看器容量，请关闭高清材质包后重试。");
+                    }
+                }
+            }
+            if (Files.size(temp)>256*MIB) throw new IOException("导出包超过查看器的 256 MB 限制。");
+            return ExportName.publish(temp, directory, instance, game.getName(), loader, java.time.LocalDate.now());
+        } finally { Files.deleteIfExists(temp); }
+    }
+
+    /**
+     * A model drawn by a custom loader (e.g. connected glass) also gets the nearest pack layer below it without one,
+     * under blueprint-viewer/fallback/, so the viewer can offer the plain model instead.
+     */
+    private static long lowerModel(ResourceManager manager, ResourceLocation id, String path, byte[] top, ZipOutputStream zip) throws IOException {
+        if (!new String(top, StandardCharsets.UTF_8).contains("\"loader\"")) return 0;
+        try {
+            if (!JsonParser.parseString(new String(top, StandardCharsets.UTF_8)).getAsJsonObject().has("loader")) return 0;
+            var stack = manager.getResourceStack(id);
+            for (int i = stack.size() - 2; i >= 0; i--) {
+                byte[] lower;
+                try (var input = stack.get(i).open()) { lower = input.readAllBytes(); }
+                if (JsonParser.parseString(new String(lower, StandardCharsets.UTF_8)).getAsJsonObject().has("loader")) continue;
+                return copy(zip, "blueprint-viewer/fallback/" + path, new ByteArrayInputStream(lower));
+            }
+        } catch (RuntimeException unreadable) { /* A model we cannot read keeps only its top layer. */ }
+        return 0;
+    }
+
+    private static boolean wanted(ResourceLocation id) {
+        String path = id.getPath();
+        if (path.startsWith("lang/")) return path.equals("lang/en_us.json") || path.equals("lang/zh_cn.json");
+        if (path.startsWith("textures/")) return path.endsWith(".png")
+            && !path.startsWith("textures/gui/") && !path.startsWith("textures/font/") && !path.startsWith("textures/painting/");
+        return path.endsWith(".json") || path.endsWith(".obj") || path.endsWith(".mtl");
+    }
+
+    private static long copy(ZipOutputStream zip, String path, InputStream input) throws IOException {
+        zip.putNextEntry(new ZipEntry(path));
+        long size = input.transferTo(zip);
+        zip.closeEntry();
+        if (size > 16*MIB) throw new IOException("单项资源超过查看器限制：" + path);
+        return size;
+    }
+
+    private static int jsonEntry(ZipOutputStream zip, String path, JsonObject data) throws IOException {
+        byte[] bytes = JSON.toJson(data).getBytes(StandardCharsets.UTF_8);
+        if (bytes.length > 16*MIB) throw new IOException("资源超过单项大小限制：" + path);
+        zip.putNextEntry(new ZipEntry(path));
+        zip.write(bytes);
+        zip.closeEntry();
+        return bytes.length;
+    }
+}

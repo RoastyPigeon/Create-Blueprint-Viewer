@@ -1,0 +1,154 @@
+/* The editor and resume prompts share the workbench's material and title bar. */
+#app :is(.edit-dialog, .resume-dialog) {
+  --dialog-pad: clamp(12px, 3vw, 16px);
+  padding: var(--dialog-pad);
+  border: 2px solid var(--frame, var(--border));
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+#app :is(.edit-dialog, .resume-dialog) > .dialog-cap {
+  display: block;
+  margin: calc(-1 * var(--dialog-pad)) calc(-1 * var(--dialog-pad)) 14px;
+  padding: 12px var(--dialog-pad);
+  width: auto;
+  color: var(--title-ink, var(--accent));
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--frame, var(--border));
+}
+#app .edit-keys > .dialog-cap {
+  margin-bottom: 0;
+}
+#app :is(.edit-dialog, .resume-dialog) :is(button, input:not([type='checkbox']), select) {
+  border-radius: var(--radius);
+}
+#app .resume-actions button:not(.primary) {
+  background: var(--face, var(--button));
+  color: var(--control-ink, var(--text));
+  box-shadow: var(--key-face, none);
+}
+#app :is(.edit-dialog, .resume-dialog) button:enabled:hover {
+  border-color: var(--accent);
+  filter: brightness(1.1);
+}
+#app :is(.edit-dialog, .resume-dialog) button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+#app :is(.project-dialog, .resume-dialog) {
+  width: min(542px, calc(100vw - 24px));
+  max-height: 90dvh;
+}
+#app .project-dialog[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+#app .project-info,
+#app .resume-draft,
+#app .resume-needs {
+  margin: 0 0 12px;
+  background: var(--field);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: 13px;
+}
+#app .project-list:not([hidden]) {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: 56dvh;
+  scrollbar-color: var(--border) var(--inset);
+}
+.project-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px;
+  background: var(--rail, var(--panel-raised));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.project-row + .project-row {
+  margin-top: 8px;
+}
+#app .project-row .project-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 8px;
+  align-items: start;
+  text-align: left;
+  background: var(--panel);
+  color: var(--text);
+  padding: 10px 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  border-color: var(--frame, var(--line));
+  box-shadow: var(--key-face, none);
+}
+.project-name {
+  color: var(--accent-soft);
+  font-size: 14px;
+}
+.project-progress {
+  border-radius: var(--radius);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  padding: 2px 6px;
+  color: var(--accent-soft);
+  background: var(--inset);
+  white-space: nowrap;
+}
+.project-time,
+.project-sources {
+  grid-column: 1/-1;
+  font-size: 12px;
+  color: var(--muted);
+}
+#app .project-row .project-delete {
+  padding: 7px 10px;
+}
+#app .project-row .project-delete:enabled:is(:hover, :focus-visible) {
+  background: #713526;
+  color: #fff2dc;
+  border-color: #ffb795;
+}
+#app .resume-dialog ul:not(:empty) {
+  margin: 0 0 12px;
+  padding: 9px 12px 9px 28px;
+  background: var(--rail, var(--field));
+  border-radius: var(--radius);
+}
+#app .resume-draft {
+  color: var(--text);
+  font-size: 14px;
+}
+.resume-draft b {
+  display: block;
+  color: var(--accent-soft);
+}
+#app .resume-actions button {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+@media (max-width: 490px) {
+  #app .resume-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  #app .project-row .project-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-progress {
+    justify-self: start;
+  }
+}

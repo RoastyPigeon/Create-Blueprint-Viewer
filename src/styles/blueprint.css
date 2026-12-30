@@ -1,0 +1,20 @@
+:root[data-theme=blueprint] {
+  --bg:#171e27; --panel:#404e6e; --panel-raised:#303b55; --field:#232b40; --inset:#252735;
+  --line:#293045; --border:#78829d; --button:#515b77; --button-hover:#646e87;
+  --text:#fff9ef; --muted:#e0e5f4; --faint:#c7d1e7; --accent:#ebbf75; --accent-soft:#ffdc95;
+  --accent-bg:#383034; --header:#c7c4bf; --title-ink:#212630; --rail:#313746; --dial:#242932;
+  --heading:#ebbf75; --heading-ink:#242533; --surface:#323e59; --surface-hover:#485675;
+  --track:#514652;
+}
+:root[data-theme=blueprint] :is(.header-actions,.view-tools,.view-toolbar,.side-tabs,.slice-controls,#empty,#settings,footer,aside,.rt-panel,.side-handle,.ponder-shell,.edit-dialog,.resume-dialog) {
+  --control-ink:#17181d; --face:#aaa9ab; --key-face:inset 2px 2px #dfdedc,inset -2px -2px #67676c;
+}
+:root[data-theme=blueprint] :is(:is(#app>header,.ponder-cap,.dialog-cap),#app>footer) {
+  background:#c7c4bf; box-shadow:inset 2px 2px #e1e0dc,inset -2px -2px #757578;
+}
+:root[data-theme=blueprint] #app>footer { color:#282c36 }
+:root[data-theme=blueprint] :is(aside.right,.rt-sum,.rt-chooser,.ponder-shell,.edit-dialog,.resume-dialog,.walk-help-card,.feedback-dialog) {
+  background:repeating-conic-gradient(#566080 0 25%,#4d5777 0 50%) 0 0/4px 4px;
+  box-shadow:inset 2px 0 #81889c,inset -2px 0 #232736;
+}
+:root[data-theme=blueprint] .view-toolbar .blueprint-title span {color:var(--accent-soft)}

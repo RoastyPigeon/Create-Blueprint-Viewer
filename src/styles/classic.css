@@ -1,0 +1,46 @@
+/* Classic defaults. A skin can override these variables on the root.
+   Network, RPM and efficiency keys follow their corresponding 3D overlays. */
+:root {
+  --raised-overlay: color-mix(in srgb, var(--panel-raised) 96%, transparent);
+  --dark-overlay: color-mix(in srgb, var(--inset) 95%, transparent);
+  --ok-bg: color-mix(in srgb, var(--ok) 12%, var(--inset));
+  --ok-border: color-mix(in srgb, var(--ok) 58%, var(--border));
+  --ui-shadow: #0006;
+  --scrim: #04080cb3;
+  --bg: #111820;
+  --panel: #19232c;
+  --panel-raised: #1d2a35;
+  --field: #14212a;
+  --line: #31424e;
+  --border: #3b4a57;
+  --button: #263440;
+  --button-hover: #354857;
+  --text: #dbe4ec;
+  --muted: #9fb1bf;
+  --faint: #8d9fac;
+  --accent: #d9ad69;
+  --accent-soft: #f0cf8e;
+  --accent-bg: #3d3220;
+  --ok: #68c586;
+  --control-h: 30px;
+  --radius: 6px;
+  --header: #18232d;
+  --brand-subtitle: #b7c6d3;
+  --notice-bg: #242b2e;
+  --notice-text: #cbbda1;
+  --notice-line: #394046;
+  --button-hover-border: #91a4ae;
+  --primary-text: #171c21;
+  --primary-hover: #f0c384;
+  --inset: #121a20;
+  --surface: #18222b;
+  --accent-label: #d6b57e;
+  --accent-title: #e2c48e;
+  --link-text: #9fd3ff;
+  --subtle-text: #c9d4dc;
+  --surface-hover: #2b3a45;
+  --error-text: #ff8a8a;
+  --link-take: #72d5ff;
+  --link-deposit: #f5b867;
+  --route-invalid: #ff7171;
+}

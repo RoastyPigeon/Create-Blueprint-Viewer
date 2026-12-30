@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="8" viewBox="0 0 24 8" shape-rendering="crispEdges">
+  <!-- One continuous cast strip, with rubbed edges and recessed horizontal leaves. -->
+  <rect width="24" height="8" fill="#303134"/>
+  <path fill="#37383b" d="M0 0h6v1H0zM10 0h4v1h-4zM18 0h5v1h-5z"/>
+  <path fill="#505156" d="M0 1h24v1H0z"/>
+  <path fill="#5f6064" d="M1 1h3v1H1zM12 1h2v1h-2zM19 1h4v1h-4z"/>
+  <path fill="#383a3e" d="M0 2h24v1H0zM0 4h24v1H0z"/>
+  <path fill="#313336" d="M2 2h3v1H2zM8 2h4v1H8zM14 2h3v1h-3zM20 2h3v1h-3zM1 4h4v1H1zM7 4h3v1H7zM13 4h4v1h-4zM19 4h3v1h-3z"/>
+  <path fill="#292a2d" d="M0 3h24v1H0zM0 5h24v1H0zM0 7h24v1H0z"/>
+  <path fill="#46494d" d="M0 6h24v1H0z"/>
+  <path fill="#525458" d="M0 6h2v1H0zM6 6h4v1H6zM17 6h3v1h-3z"/>
+</svg>

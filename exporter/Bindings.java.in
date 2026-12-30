@@ -1,0 +1,235 @@
+package blueprintviewer.exporter;
+// SPDX-License-Identifier: GPL-3.0-only
+import com.google.gson.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.block.state.BlockState;
+import java.lang.reflect.Method;
+import java.util.*;
+
+/** Query the installed Create API, including providers registered by add-ons. No required mod dependency. */
+final class Bindings {
+    private static Class<?> create(String name) throws ClassNotFoundException {
+        return Class.forName("com.simibubi.create." + name);
+    }
+    private static final String ARM = "content.kinetics.mechanicalArm.";
+    private static final BlockPos POS = new BlockPos(0, 8, 0);
+    private final JsonArray screens = new JsonArray(), stations = new JsonArray(),
+        pointTypes = new JsonArray();
+    private final JsonObject points = new JsonObject();
+    private final Map<String, Integer> indexes = new HashMap<>();
+    private final Set<String> unavailable = new TreeSet<>();
+    private final Class<?> wheel = create("content.kinetics.chainConveyor.ChainConveyorBlockEntity"),
+        station = create("content.trains.station.StationBlockEntity"),
+        basin = create("content.processing.basin.BasinBlockEntity"),
+        display = create("api.behaviour.display.DisplayTarget"),
+        point = create(ARM + "ArmInteractionPoint"),
+        type = create(ARM + "ArmInteractionPointType");
+    private final Object byBlock = display.getField("BY_BLOCK").get(null),
+        byEntity = display.getField("BY_BLOCK_ENTITY").get(null);
+    private final Method lookup = create("api.registry.SimpleRegistry").getMethod("get", Object.class),
+        can = type.getMethod("canCreatePoint", Level.class, BlockPos.class, BlockState.class),
+        make = type.getMethod("createPoint", Level.class, BlockPos.class, BlockState.class),
+        mode = point.getMethod("getMode"), cycle = point.getMethod("cycleMode"),
+        belt = create("content.kinetics.belt.BeltBlock").getMethod("canTransportObjects", BlockState.class);
+    private final Map<Object,String> sorted = new LinkedHashMap<>();
+    private final Level scene;
+    private BlockEntity entity;
+    private boolean saw;
+
+    @SuppressWarnings("unchecked")
+    private Bindings(Minecraft mc) throws ReflectiveOperationException {
+        var registry = (Registry<Object>)create("api.registry.CreateBuiltInRegistries")
+            .getField("ARM_INTERACTION_POINT_TYPE").get(null);
+        for (var entry : (List<?>)type.getField("SORTED_TYPES_VIEW").get(null))
+            sorted.put(entry, Objects.requireNonNull(registry.getKey(entry)).toString());
+        // A one-cell preview, never the player's level. At the title screen only state-based rules are available.
+        Level preview = null;
+        if (mc.level != null) {
+            try {
+                preview = (Level)create("foundation.virtualWorld.VirtualRenderWorld")
+                    .getConstructor(Level.class, int.class, int.class, Vec3i.class, Runnable.class)
+                    .newInstance(mc.level, 0, 16, Vec3i.ZERO, (Runnable)() -> {});
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+                unavailable.add("virtual_world");
+            }
+        }
+        scene = preview;
+    }
+
+    private final JsonObject devices = new JsonObject(), tracks = new JsonObject(), wheelTypes = new JsonObject();
+    private final JsonArray trackAxes = new JsonArray(), storage = new JsonArray(), tunnels = new JsonArray();
+    private final Map<String,Integer> axes = new HashMap<>();
+    private final Class<?> rail = create("content.trains.track.ITrackBlock"),
+        linked = create("content.logistics.packagerLink.LogisticallyLinkedBlockItem"),
+        gauge = create("content.logistics.factoryBoard.FactoryPanelBlockEntity"),
+        smart = create("foundation.blockEntity.SmartBlockEntity"),
+        armItem = create(ARM + "ArmItem"),
+        displayItem = create("content.redstone.displayLink.DisplayLinkBlockItem"),
+        portItem = create("content.logistics.packagePort.PackagePortItem"),
+        mailbox = create("content.logistics.packagePort.postbox.PostboxBlockEntity"),
+        frog = create("content.logistics.packagePort.frogport.FrogportBlockEntity"),
+        trackItem = create("content.trains.track.TrackTargetingBlockItem"),
+        tunnel = create("content.logistics.tunnel.BeltTunnelBlock");
+    private final Object network = create("content.logistics.packagerLink.LogisticallyLinkedBehaviour").getField("TYPE").get(null);
+    private final Method behaviour = smart.getMethod("getBehaviour", create("foundation.blockEntity.behaviour.BehaviourType")),
+        trackDirections = rail.getMethod("getTrackAxes", net.minecraft.world.level.BlockGetter.class, BlockPos.class, BlockState.class);
+
+    /** Which item behaviour handles the click, and which BE id must be written on placement. */
+    private void device(BlockState state, String id) throws ReflectiveOperationException {
+        var block = state.getBlock();
+        if (tunnel.isInstance(block)) tunnels.add(id);
+        if (rail.isInstance(block)) tracks.add(id, Export.table(block, this::trackAxis));
+        if (entity == null) return;
+        String be = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.getType()).toString();
+        if (wheel.isInstance(entity)) wheelTypes.addProperty(id, be);
+        if (gauge.isInstance(entity) || smart.isInstance(entity) && behaviour.invoke(entity, network) != null)
+            storage.add(id);
+        Object item = block.asItem();
+        String action = displayItem.isInstance(item) ? "display" : armItem.isInstance(item) ? "arm" :
+            trackItem.isInstance(item) ? "track" : linked.isInstance(item) ? "storage" :
+            portItem.isInstance(item) && mailbox.isInstance(entity) ? "postbox" :
+            portItem.isInstance(item) && frog.isInstance(entity) ? "frog" : null;
+        if (action == null) return;
+        var def = new JsonObject();
+        def.addProperty("tool", action);
+        def.addProperty("entity", be);
+        if (gauge.isInstance(entity)) def.addProperty("panel", true);
+        devices.add(id, def);
+    }
+
+    // TrackTargetingBlockItem requires a single, nonzero track axis at a block target.
+    private int trackAxis(BlockState state) {
+        try {
+            if (scene != null) scene.setBlock(POS, state, 0, 0);
+            var choices = (List<?>)trackDirections.invoke(state.getBlock(), scene, POS, state);
+            if (choices.size() != 1) return 0;
+            var v = (net.minecraft.world.phys.Vec3)choices.get(0);
+            if (v.x == 0 && v.z == 0) return 0;
+            return axes.computeIfAbsent(v.x+","+v.z, ignored -> {
+                JsonArray direction = new JsonArray();
+                direction.add(v.x);
+                direction.add(v.z);
+                trackAxes.add(direction);
+                return trackAxes.size();
+            });
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            unavailable.add("track:" + BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+            return 0;
+        }
+    }
+
+    private void inspect(BlockState state, String id) {
+        var block = state.getBlock();
+        entity = null;
+        saw = id.equals("create:mechanical_saw");
+        if (block instanceof EntityBlock provider) {
+            try { entity = provider.newBlockEntity(POS, state); }
+            catch (LinkageError | RuntimeException ignored) { /* Block registrations still apply. */ }
+        }
+        if (station.isInstance(entity)) stations.add(id);
+        try {
+            // DisplayTarget.get checks the block first, then the BE type, then SignBlockEntity subclasses.
+            if (lookup.invoke(byBlock, block) != null || entity != null &&
+                    (lookup.invoke(byEntity, entity.getType()) != null || entity instanceof SignBlockEntity))
+                screens.add(id);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) { unavailable.add("display:" + id); }
+        try { device(state, id); }
+        catch (ReflectiveOperationException | LinkageError | RuntimeException e) { unavailable.add("device:" + id); }
+        JsonElement ids = Export.table(block, this::armPoint);
+        if (!ids.isJsonPrimitive() || ids.getAsInt() != 0) points.add(id, ids);
+    }
+
+    private int armPoint(BlockState state) {
+        if (scene != null) {
+            scene.removeBlockEntity(POS);
+            scene.setBlock(POS, state, 0, 0);
+            if (entity != null) scene.setBlockEntity(entity);
+        }
+        for (var e : sorted.entrySet()) {
+            var key = e.getValue();
+            try {
+                // These three types inspect a neighbour, a block entity or live speed.
+                // Keep only potential work sites, then check the blueprint neighbourhood when editing.
+                boolean valid = switch (key) {
+                    case "create:basin" -> basin.isInstance(entity);
+                    case "create:belt" -> (boolean)belt.invoke(null, state);
+                    case "create:saw" -> saw
+                        && state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING) == Direction.UP;
+                    default -> (boolean)can.invoke(e.getKey(), scene, POS, state);
+                };
+                if (!valid) continue;
+                Object item = make.invoke(e.getKey(), scene, POS, state);
+                String initial = ((Enum<?>)mode.invoke(item)).name();
+                cycle.invoke(item);
+                String first = ((Enum<?>)mode.invoke(item)).name();
+                String hash = key + "/" + first + "/" + initial;
+                return indexes.computeIfAbsent(hash, ignored -> {
+                    JsonObject def = new JsonObject();
+                    def.addProperty("type", key);
+                    def.addProperty("first", first);
+                    def.addProperty("alternate", initial);
+                    pointTypes.add(def);
+                    return pointTypes.size();
+                });
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
+                unavailable.add(key);
+            }
+        }
+        return 0;
+    }
+
+    private static JsonObject limits() {
+        var result = new JsonObject();
+        try {
+            Object server = create("infrastructure.config.AllConfigs").getMethod("server").invoke(null);
+            for (String key : List.of("mechanicalArmRange", "packagePortRange", "displayLinkRange",
+                    "maxChainConveyorLength", "maxChainConveyorConnections")) {
+                String group = key.startsWith("maxChain") ? "kinetics" : "logistics";
+                Object config = server.getClass().getField(group).get(server);
+                Object field = config.getClass().getField(key).get(config);
+                Number n = (Number)field.getClass().getMethod("get").invoke(field);
+                if (n.intValue() > 0) result.addProperty(key, n.intValue());
+            }
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
+            // Server config values are not loaded on the title screen.
+        }
+        return result;
+    }
+
+    static JsonElement snapshot(Minecraft mc) {
+        try {
+            var probe = new Bindings(mc);
+            for (var block : BuiltInRegistries.BLOCK) {
+                String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+                try { probe.inspect(block.defaultBlockState(), id); }
+                catch (LinkageError | RuntimeException e) { probe.unavailable.add(id); }
+            }
+            if (!probe.unavailable.isEmpty())
+                com.mojang.logging.LogUtils.getLogger().warn("Viewer binding probes with missing context: {}", probe.unavailable);
+            var out = new JsonObject();
+            out.add("display", probe.screens);
+            out.add("devices", probe.devices);
+            out.add("tunnels", probe.tunnels);
+            out.add("tracks", probe.tracks);
+            out.add("trackAxes", probe.trackAxes);
+            out.add("storage", probe.storage);
+            out.add("chain", probe.wheelTypes);
+            out.add("station", probe.stations);
+            out.add("pointTypes", probe.pointTypes);
+            out.add("arm", probe.points);
+            out.add("limits", limits());
+            return out;
+        } catch (ClassNotFoundException e) {
+            if (!e.getMessage().endsWith("ChainConveyorBlockEntity"))
+                com.mojang.logging.LogUtils.getLogger().warn("Viewer binding API unavailable", e);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Cannot snapshot Create binding targets", e);
+        }
+        return JsonNull.INSTANCE;
+    }
+}

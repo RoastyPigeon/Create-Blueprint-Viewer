@@ -1,0 +1,152 @@
+/* The book and the tree share cards, controls and wells. Leave the graph surface and
+   its measured node geometry alone: use inset edges instead of adding padding. */
+.rt-panel {
+  --recipe-wire:color-mix(in srgb,var(--switch-grip) 64%,var(--muted));
+  --recipe-well:var(--inset);
+}
+:root[data-theme=copper] .rt-panel {--recipe-wire:#89d8bc; --recipe-well:#102824}
+:root[data-theme=rail] .rt-panel {--recipe-wire:#96cad4}
+:root[data-theme=brass] .rt-panel {--recipe-wire:#d8c1a5}
+:root[data-theme=classic] .rt-panel {--recipe-wire:#8ea2b1}
+
+.rt-head {
+  gap:6px; padding:8px 10px; background:var(--rail,var(--header));
+  border-bottom:2px solid var(--frame,var(--border)); box-shadow:inset 0 1px #fff2;
+}
+.rt-title {gap:6px; min-width:min(180px,100%)}
+.rt-title strong,.rt-ch-head strong {min-width:0; overflow-wrap:anywhere; color:var(--accent-soft)}
+.rt-title small {white-space:nowrap; color:var(--muted)}
+.rt-title-slot:empty {display:none}
+.rt-views,.rt-zooms {gap:2px; padding:2px; background:var(--inset); border-radius:var(--radius)}
+.rt-head button {min-height:28px; padding:3px 8px; white-space:nowrap}
+.rt-head>button,.rt-ch-close {min-height:30px}
+.rt-close {margin-left:auto}
+.rt-sum,.rt-chooser {background-color:var(--panel-raised); border-left:2px solid var(--border); padding:10px}
+.rt-chooser {box-sizing:border-box}
+.rt-sum-handle {padding:12px 4px; border-radius:var(--radius) 0 0 var(--radius)}
+.rt-sum-row {padding:4px; overflow-wrap:anywhere}
+.rt-sum-row:hover,.rt-row:hover,.rb-row:hover,.rb-opt:hover {background:var(--surface-hover)}
+.rt-sum :is(h4,.rt-rate-set),.rt-ch-head,.rb-group h4,.rt-chooser>h4 {
+  background:var(--plate); color:var(--heading-ink,var(--accent-soft)); padding:5px 7px;
+  border-left:3px solid var(--switch-grip); box-shadow:0 1px #0005; letter-spacing:0;
+}
+.rt-sum h4 small,.rt-sum h4 .rt-sum-note {color:inherit}
+.rt-sum .rt-rate-set {color:var(--text); background:var(--inset)}
+.rt-rate-in input,.rt-pack-name {background:var(--field); color:var(--text); border:1px solid var(--border)}
+.rt-ch-head {background:var(--inset); margin-bottom:8px}
+.rt-ch-tools,.rt-pack-row,.rb-nav {flex-wrap:wrap}
+.rt-pack-row,.rt-fold-info,.rt-chooser .rt-ch-every,.rt-fold-steps {background:var(--panel-raised)}
+.rt-ch-every {padding:5px 7px}
+.rt-chooser .rt-pack-row {overflow-wrap:anywhere}
+.rt-ch-cards .rb-card,.rb-card {box-shadow:inset 0 1px #fff1,0 2px #0003}
+.rb-base-material {color:var(--accent-soft); font-size:12px; overflow-wrap:anywhere}
+.rb-card-top {border-bottom:1px solid var(--group-line); padding-bottom:5px}
+.rb-nav,.rb-head {padding:5px; background:var(--rail,var(--panel-raised)); border-radius:var(--radius)}
+.rb-list-view .rb-filters {background:color-mix(in srgb,var(--inset) 84%,transparent)}
+.rb-group h4 {margin-inline:0; padding-inline:5px}
+.rb-main,.rb-detail {background:color-mix(in srgb,var(--panel) 58%,transparent)}
+.rb-list-view .rb-row {box-shadow:inset 0 -1px var(--group-line)}
+.rb-opt[aria-pressed=true] {box-shadow:inset 3px 0 var(--accent)}
+.rb-opt[aria-pressed=true] em {color:inherit}
+.rb-rule-editor,.rb-card,.rb-fav-menu,.rb-tip,.rb-ctx {border-color:var(--border)}
+.rb-raw pre {white-space:pre-wrap; overflow-wrap:anywhere}
+.rb-main input[type=search],.rb-pick input[type=search],.rb-name-input,.rt-pack-name,.rt-rate-in input {
+  box-shadow:inset 2px 2px #0004; border-radius:var(--radius);
+}
+
+/* Buttons on dense rows are deliberately shallower than the main toolbar. */
+@media(forced-colors:none) {
+  :root[data-theme] :is(.rt-panel,#recipe-book,#block-palette) {
+    --compact-face:inset 1px 1px #fff3,inset -1px -2px #0004;
+    & :is(.rt-head,.rt-ch-tools,.rb-nav,.rb-tabs,.rb-chips,.rb-rule-tools) button,
+    & :is(.rb-self,.rb-tree-card,.rb-use,.rb-more,.rb-reverse,.rb-add,.rb-machine,.rb-mark,.rb-star,.rt-ch-close,
+        .rt-keep,.rt-seq-btn,.rt-sq-toggle,.rt-refold,.rt-sum-handle,.rt-gfold,.rt-gseq-open,.rt-pack-del,
+        .rt-toggle:enabled,button.rt-machine) {
+      color:var(--control-ink,var(--text)); background:var(--face,var(--button));
+      border:1px solid var(--frame,var(--border)); border-radius:var(--radius);
+      box-shadow:var(--compact-face); text-shadow:none;
+    }
+    & :is(.rt-head button,.rt-ch-close,.rt-sum-handle,.rb-nav button,.rb-tabs button,.rb-self) {
+      box-shadow:var(--key-face,var(--compact-face));
+    }
+    & .rt-sum-handle b {color:inherit}
+    & :is(.rb-nav button,.rb-chips button,.rb-tree-card,.rb-self,.rb-use,.rb-machine,.rt-ch-tools button,.rt-pick,.rt-keep) {
+      min-height:24px; padding-inline:7px;
+    }
+    & :is(.rb-tree-card,.rb-self,.rt-pick) {border-color:var(--accent)}
+    & :is(.rt-head button[aria-pressed=true],.rb-reverse[aria-pressed=true],.rb-tabs button[aria-selected=true],
+          .rb-mark[aria-pressed=true],.rb-star[aria-pressed=true],
+          .rb-chips button[aria-pressed=true],.rt-keep.on,button.primary) {
+      background:var(--active-face); color:#182025; border-color:var(--frame,var(--border));
+      box-shadow:inset 0 2px #fff6,inset 0 -3px #0004; text-shadow:none;
+    }
+    & button:not(.rt-gnode,.rt-name,.rt-sq-main,.rb-row,.rb-opt):enabled:hover {
+      border-color:var(--accent-soft); filter:brightness(1.13);
+    }
+    & button:active:enabled:not(.rt-gnode,.rt-name,.rt-sq-main,.rb-row,.rb-opt) {
+      box-shadow:inset 1px 2px #0006;
+    }
+    & .rt-gfold.on {background:var(--active-face); color:#182025}
+    & .rt-gnode:focus-within .rt-gfold {display:block}
+    & .rt-gnode:focus-within .rt-gvoid {display:block}
+  }
+  :root[data-theme=classic] :is(.rt-panel,#recipe-book,#block-palette) {--compact-face:inset 0 1px #fff1}
+  :root[data-theme]:not([data-theme=classic]) :is(.rt-panel,#recipe-book,#block-palette) {
+    & :is(.rb-opt,.rb-row,.rt-row,.rt-gbox,.rt-member,.rb-slot,.rb-icon,.rt-badge,.rb-badge,.rt-sq-loop) {border-radius:0}
+  }
+}
+
+/* The slot edge follows the casing. Dotted and double outlines keep their meaning. */
+:is(#recipe-book,#block-palette,.rt-panel) {
+  --slot-shade:inset 2px 2px #0006,inset -1px -1px #ffffff30;
+  & :is(.rb-slot,.rb-row>.rb-icon,.rb-head>.rb-icon,.rt-member,.rt-title>.rb-icon,
+      .rt-scell>.rb-icon,.rt-item>.rb-icon,.rt-pack-in>.rb-icon,.rt-sq-main>.rb-icon) {
+    background-color:var(--inset); box-shadow:var(--slot-shade);
+  }
+  & .rb-slot.empty {opacity:.72}
+  & :is(.rb-slot,.rt-member):hover,& .rt-member.on {
+    background:var(--surface-hover); border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent);
+  }
+  & .rb-slot b {color:#fff; text-shadow:1px 1px #000,-1px -1px #000}
+}
+.rt-gnode .rt-gbox {background-color:var(--recipe-well)}
+.rt-gnode:not(.root,.stop-unresolved,.stop-cycle) .rt-gbox {border-color:var(--recipe-wire)}
+.rt-gicon,.rt-gmachine {box-shadow:var(--slot-shade)}
+.rt-gnode:is(:hover,:focus-visible) .rt-gbox {outline:2px solid var(--accent-soft); outline-offset:1px}
+.rt-gnode.root .rt-gbox {border-color:var(--accent)}
+.rt-gcount {
+  right:auto; left:50%; transform:translateX(-50%); min-width:calc(100% - 4px);
+  width:max-content; text-align:right; white-space:nowrap;
+}
+.rt-gside .rt-gcount {font-size:10px; font-variant-numeric:tabular-nums}
+.rt-gbox.rt-kept,.rt-kept-tag {outline-color:var(--accent)}
+.rt-gbox.rt-folded {border-style:double}
+.rt-gnode.stop-unresolved .rt-gbox {border-color:var(--accent)}
+.rt-gnode.stop-cycle .rt-gbox {border-color:var(--error-text)}
+.rt-gnode.stop-cycle .rt-glabel,.stop-cycle .rt-name {color:var(--error-text)}
+.rt-gnode.stop-unresolved .rt-glabel {color:var(--accent-soft)}
+.rt-seq-lines,.rt-fold {background:var(--panel-raised)}
+
+/* Single editable multiplier. Keep the real input and its selection visible while typing. */
+.rt-amount,.rt-digits {width:max(24px,calc(var(--places,1) * 1ch + 4px))}
+.rt-digits {white-space:nowrap}
+:root[data-theme=brass] :is(.rt-amount,.rt-digits) {width:max(24px,calc(var(--places,1) * 15px))}
+:root[data-theme=rail] :is(.rt-amount,.rt-digits) {width:max(24px,calc(var(--places,1) * 12px))}
+:root[data-theme=brass] .rt-digits {
+  display:flex; justify-content:center; gap:2px; color:#fff1af; text-shadow:var(--glow);
+  &>span {width:13px; flex:none; height:19px; margin-bottom:3px; line-height:19px; box-shadow:inset 0 0 0 1px #ffbb8044}
+  &>span::after {height:3px; box-shadow:inset 0 -1px #291c15}
+}
+:root[data-theme=rail] .rt-digits {
+  display:flex; justify-content:center; align-items:center; min-height:21px; gap:2px;
+  & .led-digit {transform:scale(.74); margin-inline:-1.5px; flex:none}
+}
+@media(max-width:780px) {
+  .rt-head {gap:4px; padding:6px}
+  .rt-head button {padding-inline:6px}
+  .rt-sum {border-left:0}
+}
+@media(hover:none) {
+  .rt-gnode .rt-gfold,.rt-gside .rt-gvoid {display:block}
+  .rt-sum-row .rt-sum-void {opacity:1}
+}

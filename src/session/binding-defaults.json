@@ -1,0 +1,367 @@
+{
+  "display": [
+    "minecraft:oak_sign",
+    "minecraft:spruce_sign",
+    "minecraft:birch_sign",
+    "minecraft:acacia_sign",
+    "minecraft:cherry_sign",
+    "minecraft:jungle_sign",
+    "minecraft:dark_oak_sign",
+    "minecraft:mangrove_sign",
+    "minecraft:bamboo_sign",
+    "minecraft:oak_wall_sign",
+    "minecraft:spruce_wall_sign",
+    "minecraft:birch_wall_sign",
+    "minecraft:acacia_wall_sign",
+    "minecraft:cherry_wall_sign",
+    "minecraft:jungle_wall_sign",
+    "minecraft:dark_oak_wall_sign",
+    "minecraft:mangrove_wall_sign",
+    "minecraft:bamboo_wall_sign",
+    "minecraft:oak_hanging_sign",
+    "minecraft:spruce_hanging_sign",
+    "minecraft:birch_hanging_sign",
+    "minecraft:acacia_hanging_sign",
+    "minecraft:cherry_hanging_sign",
+    "minecraft:jungle_hanging_sign",
+    "minecraft:dark_oak_hanging_sign",
+    "minecraft:crimson_hanging_sign",
+    "minecraft:warped_hanging_sign",
+    "minecraft:mangrove_hanging_sign",
+    "minecraft:bamboo_hanging_sign",
+    "minecraft:oak_wall_hanging_sign",
+    "minecraft:spruce_wall_hanging_sign",
+    "minecraft:birch_wall_hanging_sign",
+    "minecraft:acacia_wall_hanging_sign",
+    "minecraft:cherry_wall_hanging_sign",
+    "minecraft:jungle_wall_hanging_sign",
+    "minecraft:dark_oak_wall_hanging_sign",
+    "minecraft:mangrove_wall_hanging_sign",
+    "minecraft:crimson_wall_hanging_sign",
+    "minecraft:warped_wall_hanging_sign",
+    "minecraft:bamboo_wall_hanging_sign",
+    "minecraft:lectern",
+    "minecraft:crimson_sign",
+    "minecraft:warped_sign",
+    "minecraft:crimson_wall_sign",
+    "minecraft:warped_wall_sign",
+    "create:display_board",
+    "create:nixie_tube",
+    "create:white_nixie_tube",
+    "create:magenta_nixie_tube",
+    "create:light_blue_nixie_tube",
+    "create:yellow_nixie_tube",
+    "create:lime_nixie_tube",
+    "create:pink_nixie_tube",
+    "create:gray_nixie_tube",
+    "create:light_gray_nixie_tube",
+    "create:cyan_nixie_tube",
+    "create:purple_nixie_tube",
+    "create:blue_nixie_tube",
+    "create:brown_nixie_tube",
+    "create:green_nixie_tube",
+    "create:red_nixie_tube",
+    "create:black_nixie_tube",
+    "create_connected:dashboard"
+  ],
+  "devices": {
+    "create:mechanical_arm": {
+      "tool": "arm",
+      "entity": "create:mechanical_arm"
+    },
+    "create:track_station": {
+      "tool": "track",
+      "entity": "create:track_station"
+    },
+    "create:track_signal": {
+      "tool": "track",
+      "entity": "create:track_signal"
+    },
+    "create:track_observer": {
+      "tool": "track",
+      "entity": "create:track_observer"
+    },
+    "create:package_frogport": {
+      "tool": "frog",
+      "entity": "create:package_frogport"
+    },
+    "create:white_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:orange_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:magenta_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:light_blue_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:yellow_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:lime_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:pink_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:gray_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:light_gray_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:cyan_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:purple_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:blue_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:brown_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:green_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:red_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:black_postbox": {
+      "tool": "postbox",
+      "entity": "create:package_postbox"
+    },
+    "create:stock_link": {
+      "tool": "storage",
+      "entity": "create:packager_link"
+    },
+    "create:stock_ticker": {
+      "tool": "storage",
+      "entity": "create:stock_ticker"
+    },
+    "create:redstone_requester": {
+      "tool": "storage",
+      "entity": "create:redstone_requester"
+    },
+    "create:factory_gauge": {
+      "tool": "storage",
+      "entity": "create:factory_panel",
+      "panel": true
+    },
+    "create:display_link": {
+      "tool": "display",
+      "entity": "create:display_link"
+    }
+  },
+  "tunnels": ["create:andesite_tunnel", "create:brass_tunnel"],
+  "tracks": {
+    "create:track": {
+      "shape=none": 0,
+      "shape=zo": 1,
+      "shape=xo": 2,
+      "shape=pd": 3,
+      "shape=nd": 4,
+      "shape=an": 5,
+      "shape=as": 1,
+      "shape=ae": 2,
+      "shape=aw": 6,
+      "shape=tn": 5,
+      "shape=ts": 1,
+      "shape=te": 2,
+      "shape=tw": 6,
+      "shape=cr_o": 0,
+      "shape=cr_d": 0,
+      "shape=cr_pdx": 0,
+      "shape=cr_pdz": 0,
+      "shape=cr_ndx": 0,
+      "shape=cr_ndz": 0
+    }
+  },
+  "trackAxes": [
+    [0.0, 1.0],
+    [1.0, 0.0],
+    [1.0, 1.0],
+    [-1.0, 1.0],
+    [0.0, -1.0],
+    [-1.0, 0.0]
+  ],
+  "storage": [
+    "create:stock_link",
+    "create:stock_ticker",
+    "create:redstone_requester",
+    "create:factory_gauge"
+  ],
+  "chain": {
+    "create:chain_conveyor": "create:chain_conveyor"
+  },
+  "station": ["create:track_station"],
+  "pointTypes": [
+    {
+      "type": "create:jukebox",
+      "first": "TAKE",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:campfire",
+      "first": "DEPOSIT",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:composter",
+      "first": "TAKE",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:respawn_anchor",
+      "first": "DEPOSIT",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:belt",
+      "first": "TAKE",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:millstone",
+      "first": "TAKE",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:crushing_wheels",
+      "first": "DEPOSIT",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:basin",
+      "first": "TAKE",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:blaze_burner",
+      "first": "DEPOSIT",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:depot",
+      "first": "TAKE",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:chute",
+      "first": "TAKE",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:saw",
+      "first": "TAKE",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:deployer",
+      "first": "TAKE",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:crafter",
+      "first": "TAKE",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:funnel",
+      "first": "DEPOSIT",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create:packager",
+      "first": "TAKE",
+      "alternate": "DEPOSIT"
+    },
+    {
+      "type": "create_connected:kinetic_battery",
+      "first": "DEPOSIT",
+      "alternate": "DEPOSIT"
+    }
+  ],
+  "arm": {
+    "minecraft:jukebox": 1,
+    "minecraft:campfire": 2,
+    "minecraft:soul_campfire": 2,
+    "minecraft:composter": 3,
+    "minecraft:respawn_anchor": 4,
+    "create:belt": {
+      "slope=horizontal": 5,
+      "slope=upward": 5,
+      "slope=downward": 5,
+      "slope=vertical": 0,
+      "slope=sideways": 0
+    },
+    "create:millstone": 6,
+    "create:crushing_wheel_controller": 7,
+    "create:basin": 8,
+    "create:blaze_burner": 9,
+    "create:depot": 10,
+    "create:weighted_ejector": 10,
+    "create:chute": 11,
+    "create:smart_chute": 11,
+    "create:mechanical_saw": {
+      "facing=north": 0,
+      "facing=east": 0,
+      "facing=south": 0,
+      "facing=west": 0,
+      "facing=up": 12,
+      "facing=down": 0
+    },
+    "create:deployer": 13,
+    "create:mechanical_crafter": 14,
+    "create:track_station": 10,
+    "create:andesite_funnel": {
+      "extracting=true": 0,
+      "extracting=false": 15
+    },
+    "create:andesite_belt_funnel": {
+      "shape=retracted": 15,
+      "shape=extended": 15,
+      "shape=pushing": 0,
+      "shape=pulling": 15
+    },
+    "create:brass_funnel": {
+      "extracting=true": 0,
+      "extracting=false": 15
+    },
+    "create:brass_belt_funnel": {
+      "shape=retracted": 15,
+      "shape=extended": 15,
+      "shape=pushing": 0,
+      "shape=pulling": 15
+    },
+    "create:packager": 16,
+    "create:repackager": 16,
+    "create_connected:kinetic_battery": 17,
+    "create_connected:brass_chute": 11
+  },
+  "limits": {
+    "mechanicalArmRange": 5,
+    "packagePortRange": 5,
+    "displayLinkRange": 64,
+    "maxChainConveyorLength": 32,
+    "maxChainConveyorConnections": 4
+  }
+}

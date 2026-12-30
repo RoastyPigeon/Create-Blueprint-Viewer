@@ -1,0 +1,58 @@
+package blueprintviewer.exporter;
+// SPDX-License-Identifier: GPL-3.0-only
+import java.io.IOException;
+import java.nio.file.*;
+import java.time.LocalDate;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+final class ExportName {
+    private static String clean(String s) {
+        if (s == null) return "";
+        String safe = s.replaceAll("[\\p{Cntrl}\\p{Cf}<>:\"/\\\\|?*]+", "_").strip()
+            .replaceAll("^[. ]+|[. ]+$", "");
+        return safe.substring(0, safe.offsetByCodePoints(0, Math.min(56, safe.codePointCount(0, safe.length()))));
+    }
+
+    static String instance(Path folder, String launched, String game, String loader) {
+        Path dir = folder.toAbsolutePath().normalize();
+        String leaf = dir.getFileName() == null ? "" : dir.getFileName().toString();
+        Path home = Path.of(System.getProperty("user.home")).toAbsolutePath().normalize();
+        if (leaf.equalsIgnoreCase(".minecraft") || leaf.equalsIgnoreCase("minecraft")) {
+            Path parent = dir.getParent();
+            leaf = parent != null && parent.getFileName() != null && !parent.equals(home)
+                && !parent.getFileName().toString().matches("(?i)roaming|appdata|local|games|versions|instances|application support")
+                ? parent.getFileName().toString() : "";
+        }
+        // Prefer a named instance, then the launcher's profile. Never include a directory path or a user name.
+        for (String s : new String[]{leaf, launched}) {
+            if (s == null || s.indexOf('/') >= 0 || s.indexOf('\\') >= 0) continue;
+            String name = clean(s);
+            if (name.isBlank() || name.equalsIgnoreCase(System.getProperty("user.name"))) continue;
+            String token = name.toLowerCase(Locale.ROOT).replaceAll("[ ._-]", "");
+            if (token.matches("(?:minecraft|mc)?[0-9]*(?:(?:neo)?forge[0-9]*)?") ||
+                name.equalsIgnoreCase(game) || name.equalsIgnoreCase(loader)) continue;
+            return name;
+        }
+        return "Minecraft";
+    }
+
+    static Path publish(Path temp, Path directory, String instance, String game, String loader, LocalDate day)
+            throws IOException {
+        String prefix = "查看器资源-" + clean(instance) + "-MC" + clean(game) + "-" + clean(loader) + "-" + day + "-v";
+        Pattern pattern = Pattern.compile(Pattern.quote(prefix) + "([1-9][0-9]{0,8})\\.zip",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+        int next = 1;
+        try (DirectoryStream<Path> entries = Files.newDirectoryStream(directory)) {
+            for (Path entry : entries) {
+                var m = pattern.matcher(entry.getFileName().toString());
+                if (m.matches()) next = Math.max(next, Integer.parseInt(m.group(1)) + 1);
+            }
+        }
+        while (true) {
+            Path target = directory.resolve(prefix + next++ + ".zip");
+            try { return Files.move(temp, target); }
+            catch (FileAlreadyExistsException race) { /* A second client finished first. */ }
+        }
+    }
+}

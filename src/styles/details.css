@@ -1,0 +1,213 @@
+/* Small controls share their parent skin without recolouring in-world legends. */
+#app :is(label:has(input[type=checkbox]),button,summary,.dynamic-list) {user-select:none}
+#app label:has(input[type=checkbox]) {cursor:default}
+#app input[type=checkbox]:enabled {cursor:pointer}
+#app input[type=range] {padding:0; border:0; margin-inline:0; cursor:pointer; accent-color:var(--accent)}
+#app input[type=range]:disabled {cursor:default}
+@media(forced-colors:none) {
+  #app :is(aside,aside *,.rt-tree,.rt-chooser,.rt-chooser *,#selection-content,#settings,#recent-list,.overlay-legends) {
+    --scroll-grip:color-mix(in srgb,var(--switch-grip) 74%,var(--button));
+    scrollbar-width:thin; scrollbar-color:var(--scroll-grip) var(--inset);
+    @supports selector(::-webkit-scrollbar) {
+      scrollbar-width:auto; scrollbar-color:auto;
+      &::-webkit-scrollbar {width:12px; height:12px; background:var(--inset)}
+      &::-webkit-scrollbar-thumb {
+        border:2px solid var(--inset); background:var(--scroll-grip); border-radius:var(--radius);
+        box-shadow:inset 1px 1px #ffffff54,inset -1px -1px #0005;
+      }
+      &::-webkit-scrollbar-thumb:hover {background:var(--accent)}
+      &::-webkit-scrollbar-corner {background:var(--inset)}
+    }
+  }
+  #app aside.right>section[data-panel] {
+    border-bottom:2px solid var(--inset);
+    box-shadow:0 1px var(--border),0 3px 0 #0004;
+  }
+  #app aside :is(.hint,.ghost-option,.kinetic-options,.info-tip) {color:var(--muted)}
+  #app aside .info-tip {color:var(--accent-soft)}
+  #app aside .highlight-strength input {min-width:0; width:100%}
+  #app #block-browser input[type=search] {border:1px solid var(--border); border-radius:var(--radius); box-shadow:inset 0 2px 3px #0005}
+  #app #block-browser input::placeholder {color:var(--faint)}
+  #app .block-results {background:var(--inset); border-radius:var(--radius)}
+  #app :is(.block-results,#recent-list) .file-button {
+    margin:0; padding:8px 10px; background:var(--surface); color:var(--text); border:1px solid var(--group-line);
+    border-left:3px solid var(--border); border-radius:var(--radius); box-shadow:inset 0 1px #fff1;
+  }
+  #app :is(.block-results,#recent-list) .file-button:hover {
+    background:var(--surface-hover); border-left-color:var(--accent);
+  }
+  #app :is(.block-results,#recent-list) .file-button small {letter-spacing:0; color:var(--muted)}
+  #app aside .block-results:empty {display:none}
+  #app :is(.view-toolbar,.header-actions) button[aria-pressed] {
+    display:inline-flex; justify-content:center; align-items:center; gap:6px;
+  }
+  #app .view-toolbar :is(#edit-toggle,#walk-mode,#network-toggle,#glue-toggle,#kinetic-toggle)::before {
+    content:""; width:14px; height:14px; flex:none;
+    mask:var(--tool-symbol) center/contain no-repeat; background:currentColor;
+  }
+  #edit-toggle {--tool-symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1 15l1-4.5L10 2.5 13.5 6l-8 8ZM2.7 13.3l1.9-.45-1.45-1.45ZM11 1.5l1-1a1 1 0 0 1 1.4 0l2.1 2.1a1 1 0 0 1 0 1.4l-1 1ZM7.5 15l1.5-1.5H15V15Z'/%3E%3C/svg%3E")}
+  #walk-mode {--tool-symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='10' cy='2' r='2'/%3E%3Cpath d='M3 9V6l5-2 3 4h3v2h-4L8 8 7 10l4 2v4H9v-3l-4-2-2 5H1l3-7 1-2-1 2Z'/%3E%3C/svg%3E")}
+  #network-toggle {--tool-symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 5l3-3a3.6 3.6 0 0 1 5 5l-3 3M5 6 2 9a3.6 3.6 0 0 0 5 5l3-3M5 11l6-6' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E")}
+  #glue-toggle {--tool-symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 0h6v3H5zM4 4h8l2 3v9H2V7zm1 4v5h6V8z' fill-rule='evenodd'/%3E%3C/svg%3E")}
+  #kinetic-toggle {--tool-symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 13v-3a7 7 0 0 1 14 0v3m-11 0v-3a4 4 0 0 1 8 0v3m-5 0v-3a1 1 0 0 1 2 0v3' fill='none' stroke='black' stroke-width='1.8'/%3E%3C/svg%3E")}
+  #app #selection-card {
+    border:1px solid var(--border); background:var(--panel-raised); color:var(--text);
+    box-shadow:0 0 0 2px var(--inset),0 6px 18px #0006;
+  }
+  #selection-card .selection-heading {
+    background:var(--rail,var(--inset)); padding:6px 8px;
+    border-bottom:2px solid var(--border); box-shadow:inset 3px 0 var(--accent); gap:4px;
+  }
+  #selection-card .selection-heading h3 {color:var(--accent-soft); overflow-wrap:anywhere}
+  #selection-card .selection-heading button {
+    border:1px solid var(--border); background:var(--button); color:var(--text);
+    min-width:23px; height:24px; border-radius:var(--radius); box-shadow:inset 0 1px #fff2;
+  }
+  #selection-card .selection-heading button:hover {border-color:var(--accent); background:var(--button-hover)}
+  #selection-card .card-section {border-top-color:var(--group-line)}
+  #selection-card .card-section>summary {padding:5px 2px; color:var(--accent-soft)}
+  #selection-card .card-section>summary:hover {background:var(--surface-hover)}
+  #selection-card .card-section[open]>.card-section-body {background:var(--inset); padding:5px; border-radius:var(--radius)}
+  #selection-card :is(.hint,.card-section>summary::before) {color:var(--muted)}
+  :root[data-theme]:not([data-theme=classic]) #app {
+    & :is(#block-browser .row button,.selection-heading button,.overlay-legend button:not(.kinetic-sim-link),#close) {
+      background:var(--face,var(--button)); color:var(--control-ink); border:1px solid var(--frame);
+      box-shadow:var(--key-face); border-radius:0;
+    }
+    & :is(#block-browser .row button,.selection-heading button,.overlay-legend button,#close):enabled:hover {border-color:var(--accent); filter:brightness(1.12)}
+  }
+  :root[data-theme=blueprint] #app {
+    & footer :is(#about-open,#feedback-open) {color:#212630; background:#ddd9d0; border:1px solid #65676c}
+    & aside {--muted:#f3f5ff; --faint:#e7edff; --link-text:#d5ecff}
+    & .selection-heading {--face:#aaa9ab; --control-ink:#17181d}
+    & header #blueprint-name {color:#ffe4a9}
+  }
+  :root[data-theme=brass] #app {
+    & aside {--muted:#fff0d5; --faint:#f7dcb1; --link-text:#c7ecff}
+    & .selection-heading {background:#2b1c14 var(--wood) center/96px 64px; background-blend-mode:multiply; border-color:#c28b4c}
+  }
+  :root[data-theme=rail] .selection-heading {background:#35404b url('./rail-metal.png') center/640px 64px}
+  :root[data-theme=copper] .selection-heading {background:#21453c url('./copper-grain.png') center/128px}
+  :root[data-theme=andesite] .selection-heading {background:#303134 var(--flap) left center/auto 100% repeat-x}
+}
+#kinetic-settings .sim-fans {
+  min-width:0;
+  & summary {cursor:pointer; line-height:1.6; color:var(--accent-soft)}
+  &[open] {max-height:15em; overflow:auto}
+}
+#app #selection-card {
+  & .efficiency-card {border-radius:var(--radius); background:var(--inset); border-left:2px solid var(--accent)}
+  & .efficiency-card .efficiency-note {opacity:1; color:var(--muted)}
+  & .efficiency-card button {color:var(--accent-soft); background:var(--surface); border-color:var(--border); border-radius:var(--radius)}
+  & #selection-position, & #selection-more>summary {color:var(--muted)}
+  & #selection-facts span {
+    border:1px solid var(--group-line); background:var(--inset); border-radius:var(--radius); color:var(--text);
+  }
+  & #selection-signal:not([hidden]) {
+    display:flex; align-items:center; flex-wrap:wrap; gap:5px 10px;
+    margin:6px 0; padding:6px 8px; background:var(--inset); border-left:2px solid var(--accent);
+    border-radius:var(--radius);
+    & label {display:flex; align-items:center; gap:6px; margin:0; min-width:0; color:var(--text)}
+    & label:has(output) {flex:1 0 100%; order:1}
+    & input[type=range] {flex:1; min-width:40px; width:0; margin:0}
+    & output {min-width:2ch; text-align:right; color:var(--accent-soft)}
+    & button {font-size:12px; padding:3px 6px; margin-left:auto}
+  }
+  & #selection-impact {color:var(--accent-soft)}
+  & #selection-roles .selection-role {border-radius:var(--radius); line-height:1.5}
+  & #selection-roles .selection-role.current {
+    background:color-mix(in srgb,var(--accent) 9%,var(--inset)); box-shadow:inset 2px 0 var(--accent);
+  }
+  & #selection-roles .selection-role button {color:var(--link-text); text-decoration:underline; text-underline-offset:2px}
+  & #resize-selection {background:var(--button); color:var(--accent-soft); border-radius:var(--radius)}
+}
+#app #block-browser .row button:disabled {opacity:.68; cursor:default}
+#app .info-bubble {background:var(--panel-raised); border-color:var(--border); color:var(--text); border-radius:var(--radius)}
+@media(max-width:780px) {
+  #app #selection-card .selection-heading {padding:4px; gap:2px}
+}
+
+#app #kinetic-settings .issue-list {
+  background:color-mix(in srgb,var(--inset) 76%,transparent);
+  border:1px solid var(--group-line); padding:7px; border-radius:var(--radius);
+  & .issue {padding-top:6px; margin-top:6px; border-top:1px solid var(--line); line-height:1.4; color:var(--text)}
+  & .issue-actions {flex-wrap:wrap; gap:4px; margin-top:3px}
+  & .issue-actions button {
+    color:var(--accent-soft); font-size:11px; padding:2px 5px;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  }
+  & .issue-actions button:hover {border-color:var(--accent); text-decoration:none}
+}
+#app #kinetic-settings .kinetic-sim-link:not(.issue-actions button) {color:var(--muted)}
+#app #kinetic-settings .network-batch button:disabled {opacity:.58; cursor:default}
+#app .overlay-legend small {color:var(--muted)}
+#app .resource-banner button.primary {border-radius:var(--radius); font-weight:600; color:var(--primary-text)}
+@container (max-width:520px) {
+  #app .resource-banner {flex-wrap:wrap; width:calc(100% - 24px); justify-content:space-between}
+  #app .resource-banner span {flex:1 0 100%}
+}
+
+/* Summary labels inherited the original dark-blue palette, including on wood. */
+#app aside :where(label:not(.axis-row label),summary) {color:var(--muted)}
+#app aside .highlight-strength {min-width:0; color:var(--text); font-weight:500}
+#app aside .highlight-strength output {color:var(--accent-soft); font-variant-numeric:tabular-nums}
+#app #block-browser>div:has(>.highlight-strength) {
+  margin-top:6px; padding:6px 8px; border:1px solid var(--group-line);
+  background:color-mix(in srgb,var(--inset) 70%,transparent); border-radius:var(--radius);
+}
+#app #kinetic-settings {
+  & .speed-source {gap:4px}
+  & .speed-source button {border-radius:var(--radius); min-height:32px; font-size:12px}
+  & .speed-source button[aria-checked=true] {
+    color:#182025; background:var(--active-face); border-color:var(--frame,var(--line)); box-shadow:inset 0 -2px #0003;
+  }
+  & >label:has(input[type=number]) {display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin:0}
+  & input[type=number] {color:var(--text); background:var(--field); border:1px solid var(--border); border-radius:var(--radius); padding:4px}
+  & >label input[type=number] {width:70px; margin-left:auto}
+  & >strong {color:var(--accent-soft)}
+  & >.kinetic-brightness-fold summary {color:var(--text)}
+}
+#app :is(.image-export,.resume-dialog) {
+  color:var(--text); background-color:var(--panel-raised); border-color:var(--border); border-radius:var(--radius);
+}
+@media (prefers-reduced-motion:reduce) {
+  #app :is(button,input,select), #app input::before {transition:none}
+}
+
+/* Dialogs and fixed menus share the workbench's theme variables. */
+#app .block-menu {
+  background:var(--panel-raised); color:var(--text); border:1px solid var(--border);
+  border-radius:var(--radius); box-shadow:0 5px 20px #0008;
+}
+#app :is(.block-menu,.image-export,.resume-dialog) button:not(.primary) {
+  background:var(--button);color:var(--text);box-shadow:var(--key-face);border-radius:var(--radius);
+}
+#app :is(.block-menu,.image-export,.resume-dialog) button:hover {border-color:var(--accent)}
+#app #selection-card.dragging, #app #selection-card.dragging * {user-select:none}
+#app #selection-content {overflow-wrap:anywhere}
+#app #selection-content :is(dl,dd,span,summary,button) {min-width:0; max-width:100%; white-space:normal}
+#app #selection-content pre {white-space:pre-wrap; overflow-wrap:anywhere}
+#app #busy {z-index:100}
+.selection-coords {display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+#app #peek-slice {margin-left:auto;font-size:11px;padding:2px 6px;min-height:23px}
+#app #selection-roles .selection-role>span {white-space:pre-line}
+#app .selection-role button.block-chip {min-height:0;padding:1px 4px;white-space:normal;text-align:left;font-size:inherit}
+#app .rt-target>small {grid-area:1/3;font:12px system-ui;color:var(--muted)}
+#app .rt-sum-note {text-wrap:pretty}
+@media(min-width:781px) {body.panels-hidden #app .workspace.rt-open .rt-panel {left:25px}}
+@media(pointer:coarse) {
+  :root[data-theme] #app input[type=checkbox] {--knob:18px;--travel:20px}
+  :root[data-theme] #app :is(.dynamic-list,.network-batch) input[type=checkbox] {--knob:16px;--travel:17px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #app :is(.spinner,.rb-flash) {animation:none}
+}
+@media(forced-colors:none) {
+  :root[data-theme] #app select:not([multiple],[size]),
+  :root[data-theme] #app :is(.kinetic-sim-row,.kinetic-options) select:not([multiple],[size]) {
+    appearance:none; padding-inline-end:22px;
+    background-image:linear-gradient(45deg,transparent 50%,currentColor 51%),linear-gradient(135deg,currentColor 50%,transparent 51%);
+    background-size:5px 5px; background-repeat:no-repeat;
+    background-position:right 12px center,right 7px center;
+  }
+}

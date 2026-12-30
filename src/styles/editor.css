@@ -1,0 +1,806 @@
+#block-palette,
+.edit-browser {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.edit-tools,
+.edit-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.edit-tools {
+  padding: 8px 10px 4px;
+  background: var(--surface);
+}
+.edit-head {
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+.edit-head strong,
+.edit-head small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.edit-head strong {
+  font-size: 14px;
+  color: var(--accent);
+}
+.edit-head small {
+  white-space: normal;
+  color: var(--muted);
+  font-size: 11px;
+}
+.edit-hotbar {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+  padding: 5px 10px 9px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.edit-hotbar button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+  max-height: 56px;
+  width: 100%;
+  padding: 1px;
+  background: var(--inset);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 2px 2px #0006,
+    inset -1px -1px #fff3;
+}
+.edit-hotbar button small {
+  position: absolute;
+  left: 3px;
+  top: 0;
+  color: var(--text);
+  font-size: 10px;
+  text-shadow:
+    1px 1px #000,
+    -1px -1px #000;
+  z-index: 1;
+}
+.edit-hotbar .rb-icon {
+  max-width: 90%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.edit-hotbar button[aria-pressed='true'],
+#block-palette .rb-row[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--surface-hover);
+}
+.edit-hotbar button:hover {
+  border-color: var(--accent);
+}
+@container (max-width:310px) {
+  #block-palette .rb-list-view {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .edit-hotbar {
+    gap: 1px;
+    padding-inline: 3px;
+  }
+}
+
+#block-palette [hidden] {
+  display: none !important;
+}
+#block-palette :is(.edit-tools, .edit-card) :is(button, select) {
+  font-size: 13px;
+  color: var(--control-ink, var(--text));
+  background: var(--face, var(--button));
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  box-shadow: var(--compact-face);
+}
+#block-palette :is(.edit-tools, .edit-card) :is(button, select):enabled:hover {
+  border-color: var(--accent);
+}
+#block-palette :is(.edit-tools, .edit-card) :is(.edit-open, .edit-save, [aria-pressed='true']):enabled {
+  background: var(--accent);
+  color: var(--primary-text);
+  text-shadow: none;
+  font-weight: bold;
+}
+#block-palette .rb-scroll {
+  min-height: 0;
+}
+.edit-card {
+  padding: 15px 12px;
+  overflow: auto;
+  font-size: 13px;
+  background: var(--surface);
+  line-height: 1.6;
+  min-height: 0;
+  flex: 1;
+}
+.edit-fields {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  text-align: center;
+  gap: 6px;
+  align-items: center;
+  border-block: 1px solid var(--line);
+  padding: 10px 0 14px;
+  margin: 10px 0;
+}
+.edit-fields b {
+  color: var(--accent);
+}
+.edit-fields input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.edit-form,
+.edit-modes,
+.edit-actions {
+  display: flex;
+  gap: 6px;
+}
+.edit-copy {flex-wrap:wrap}
+.edit-copy button{flex:1 0 auto}
+.edit-form select,
+.edit-modes button,
+.edit-save {
+  min-width: 0;
+  flex: 1;
+}
+.edit-card p {
+  margin: 10px 0;
+}
+.edit-card .edit-summary {
+  font-weight: bold;
+  color: var(--accent);
+}
+.edit-card .conflict {
+  color: #ff9985;
+}
+.edit-hint,
+.edit-limit {
+  color: var(--muted);
+  font-size: 12px;
+}
+.edit-size {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  background: var(--dark-overlay);
+  color: var(--accent-soft);
+  border: 1px solid var(--accent);
+  padding: 4px 8px;
+  font: 600 12px/1.4 system-ui;
+  border-radius: 3px;
+}
+.edit-size:empty {
+  display: none;
+}
+.edit-hotbar .rb-icon img {
+  max-width: 100%;
+  height: auto;
+}
+.edit-dock {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--accent);
+  box-shadow: 0 3px 8px #0007;
+  z-index: 2;
+  background: var(--surface);
+}
+.edit-dock[hidden] {
+  display: none;
+}
+.edit-dock .edit-hotbar {
+  width: min(400px, 60vw);
+  padding: 4px;
+  border: none;
+}
+.edit-dock > button {
+  font-size: 12px;
+  white-space: nowrap;
+  border-radius: 0;
+}
+
+.library-mode {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.library-mode small {
+  color: var(--muted);
+  margin-left: auto;
+}
+.library-mode:not(:has(:checked)) small,
+#block-palette.book-mode .edit-browser,
+#block-palette:has(.edit-card:not([hidden])) + #recipe-book,
+#recipe-book[hidden] {
+  display: none !important;
+}
+#block-palette.book-mode:has(.edit-card[hidden]) {
+  flex: 0 0 auto;
+}
+#recipe-book .rb-recipe-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#recipe-book .rb-recipe-row div.rb-row[draggable='true'] {
+  cursor: grab;
+}
+#recipe-book .rb-recipe-row div.rb-row {
+  color: inherit;
+  box-sizing: border-box;
+}
+.edit-appearance small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.edit-models span {
+  min-width: 4em;
+}
+.edit-models {
+  align-items: center;
+  margin-top: 6px;
+}
+#recipe-book .rb-recipe-row .rb-row {
+  min-width: 0;
+  flex: 1;
+  padding-right: 0;
+}
+#recipe-book .rb-recipe-row:has(.rb-remove) {
+  padding-right: 28px;
+}
+#recipe-book .rb-equip,
+#recipe-book .rb-open-recipe {
+  font-size: 12px;
+  padding: 3px 6px;
+  flex: none;
+}
+@container (max-width: 375px) {
+  .rb-recipe-row .rb-row-ways {
+    display: none;
+  }
+  #recipe-book .rb-head {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  #recipe-book .rb-head .rb-title {
+    min-width: 64px;
+  }
+}
+@media (max-width: 780px) {
+  .library-mode small,
+  .rb-recipe-row .rb-row-ways {
+    display: none;
+  }
+}
+
+#edit-bar {
+  align-items: center;
+  flex-wrap: wrap;
+}
+#edit-status {
+  color: var(--accent);
+  padding: 0 5px;
+  white-space: nowrap;
+}
+#edit-block {
+  padding: 8px 0;
+  margin: 6px 0;
+  border-block: 1px solid var(--line);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#edit-block strong,
+.edit-effects,
+.edit-dialog strong {
+  color: var(--accent);
+}
+.edit-one {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 6px 0;
+}
+#edit-block :is(select, button),
+#app .edit-dialog :is(button, select) {
+  min-width: 0;
+  font-size: 13px;
+  padding: 6px 5px;
+  color: var(--control-ink, var(--text));
+  background: var(--face, var(--button));
+  border: 1px solid var(--line);
+  box-shadow: var(--key-face, var(--compact-face));
+}
+#edit-block [data-edit='remove'],
+.edit-risk {
+  color: #ffa580;
+}
+#edit-block label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 5px 0;
+}
+#edit-block label select {
+  width: 62%;
+}
+#app .edit-dialog {
+  background-color: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--frame, var(--border));
+  width: min(410px, 90vw);
+  max-height: 85vh;
+  overflow: auto;
+  padding: 18px;
+  line-height: 1.55;
+  font-size: 14px;
+  box-shadow: 0 12px 40px #0008;
+  overflow-wrap: anywhere;
+}
+#app .paste-panel .paste-status {
+  min-height: 3.1em;
+  margin: 5px 0;
+}
+@media (min-width: 980px) {
+  #app .edit-dialog.paste-panel {
+    margin-left: 12px;
+    width: min(345px, 32vw);
+  }
+  #app .edit-dialog.paste-panel::backdrop {background: #080d1238;}
+}
+#app .edit-dialog::backdrop {
+  background: var(--scrim);
+}
+#app .edit-dialog select,
+.edit-dialog strong {
+  width: 100%;
+  margin: 5px 0;
+}
+.edit-dialog p {
+  margin: 10px 0;
+}
+.edit-dialog small {
+  display: block;
+  margin: 10px 0;
+  color: var(--muted);
+}
+.edit-confirm {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#app .edit-dialog button {
+  padding: 8px 15px;
+}
+#app .edit-dialog button.primary:enabled,
+#app .edit-dialog button[aria-current='true'],
+#block-palette .edit-card .edit-apply {
+  background: var(--accent);
+  color: var(--primary-text);
+  text-shadow: none;
+  opacity: 1;
+  font-weight: 700;
+}
+#block-palette .edit-card .edit-apply {
+  width: 100%;
+  margin: 8px 0;
+}
+.edit-timeline {
+  max-height: 45vh;
+  overflow-y: auto;
+  margin: 10px 0;
+}
+.edit-timeline button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}
+
+#projects-open {
+  flex: none;
+  padding: 2px 8px;
+  font-size: inherit;
+}
+#edit-bar:not([hidden]) {
+  max-width: 100%;
+}
+.edit-dialog .edit-confirm {
+  flex-wrap: wrap;
+}
+.edit-dialog .edit-confirm button {
+  overflow-wrap: anywhere;
+}
+.edit-dialog :is(input[type='number'], input[type='text'], input:not([type])) {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: 6px;
+  background: var(--field);
+  color: var(--text);
+  box-shadow: inset 0 2px #0003;
+}
+.edit-dialog .paste-spacing {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  justify-content: space-between;
+}
+.edit-dialog label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  margin-block: 6px;
+}
+#app .edit-dialog label input {
+  width: 6em;
+}
+#app .walk-door-hint {
+  position: absolute;
+  top: calc(50% + 24px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 9px;
+  background: var(--dark-overlay);
+  color: var(--accent-soft);
+  border-left: 2px solid currentColor;
+  font-size: 14px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+#app .walk-aim {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font: 24px/1 monospace;
+  pointer-events: none;
+  z-index: 6;
+  color: white;
+  text-shadow:
+    0 1px 3px black,
+    0 0 2px black;
+}
+
+#app .new-blueprint-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+#app .new-blueprint-form label {
+  display: grid;
+  gap: 5px;
+}
+#app .new-blueprint-form label input {
+  width: 100%;
+  height: 34px;
+  min-width: 0;
+  padding: 6px 9px;
+}
+
+#app .corner-hint, #app .belt-guide {
+  position: absolute;
+  left: 50%;
+  bottom: 42px;
+  transform: translateX(-50%);
+  z-index: 6;
+  pointer-events: none;
+  max-width: 90%;
+  width: max-content;
+  border-left: 3px solid var(--accent-soft);
+  background: var(--inset);
+  color: var(--text);
+  font-size: 14px;
+  padding: 6px 12px;
+  box-shadow: 0 2px 8px #0005;
+}
+/* Keep held item, binding instructions and the hotbar in one stack. The
+   extra line may wrap when an add-on has a long name or a shortcut changes. */
+#app .walk-hud:not([hidden]) {
+  position: absolute;
+  z-index: 6;
+  inset: auto 0 clamp(6px, 1.3vh, 14px);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: none;
+  user-select: none;
+}
+#app .walk-hud > :is(.belt-guide, .walk-hand, .walk-quill) {
+  position: static;
+  transform: none;
+  max-width: min(88%, 48rem);
+  text-align: center;
+}
+#app .walk-hud .belt-guide.walking {
+  order: -1;
+}
+#app .walk-hud .edit-hotbar {
+  order: 1;
+  gap: 3px;
+  width: min(456px, 92%, 60vh);
+  padding: 5px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px #000b, 0 3px 8px #0008, inset 0 1px #fff4;
+}
+#app .walk-hud .edit-hotbar button {
+  padding: 2px;
+  border: 1px solid #000a;
+  border-radius: var(--radius);
+  background: var(--inset);
+  box-shadow: inset 2px 2px #0006, inset -1px -1px #fff3;
+  color: var(--text);
+  pointer-events: none;
+}
+#app .walk-hud .edit-hotbar button[aria-pressed='true'] {
+  z-index: 1;
+  outline: 3px solid var(--accent);
+  outline-offset: 0;
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 1px #fff9, 0 0 0 4px #000a;
+}
+#app .walk-hud .edit-hotbar small {
+  left: 1px;
+  top: 1px;
+  padding: 0 2px;
+  background: var(--dark-overlay);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.18;
+  font-weight: bold;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#app .walk-hud .edit-hotbar .rb-icon {
+  width: 92%;
+  max-width: 38px;
+  background: none;
+}
+#app .walk-hud .edit-hotbar img {
+  width: 100%;
+  image-rendering: pixelated;
+}
+#app .walk-hud:has(:is(.walk-hand, .walk-quill):not([hidden])) .walk-held {
+  display: none;
+}
+#app .belt-guide.invalid {
+  border-color: #ff775e;
+  color: #ffbda5;
+}
+#app .workspace:has(.belt-guide.walking:not([hidden])) #walk-hint {
+  display: none;
+}
+#app .walk-hand, #app .walk-held {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  line-height: 18px;
+  padding: 4px 10px;
+  max-width: 80%;
+  background: var(--inset);
+  color: var(--text);
+  border-radius: var(--radius);
+  pointer-events: none;
+  z-index: 5;
+  font-size: 14px;
+}
+#app .walk-quill {
+  max-width: 94%;
+  width: max-content;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 3px 12px;
+  background: var(--inset);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  box-shadow: 0 3px 10px #0008;
+  pointer-events: none;
+  z-index: 5;
+}
+#app .walk-quill img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  grid-row: 1/3;
+}
+#app .walk-quill strong {
+  grid-column: 2;
+  color: var(--accent-soft);
+}
+#app .walk-quill small {
+  grid-column: 2;
+  font-size: 13px;
+}
+#app .walk-quill[hidden],
+#app .workspace:has(.walk-quill:not([hidden])) #walk-hint {
+  display: none;
+}
+
+/* The workspace, not the window, shrinks when the player opens the palette.
+   Keep the reticle and the independent challenge panel clear. */
+#app .walk-help {
+  position: absolute;
+  z-index: 5;
+  top: max(var(--help-top), var(--task-bottom, 0px));
+  bottom: max(86px, var(--walk-clearance, 0px));
+  right: 12px;
+  width: min(310px, calc(50% - 28px));
+  pointer-events: none;
+  container: walk-help / size;
+  user-select: none;
+}
+#app .walk-help[hidden], body:has(dialog.edit-dialog[open]) #app .walk-help {display:none}
+#app .walk-resume:not([hidden]) {
+  /* Leave the crosshair and the selected block visible on return. */
+  grid-template-rows: minmax(min-content, 59%) 1fr;
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  user-select: none;
+}
+#app .walk-resume .walk-help-card {
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: var(--panel-raised);
+}
+#app .walk-resume strong { color: var(--accent); margin-right: 4px; font-size: 15px; }
+#app .walk-help.slim {
+  width: min(310px, calc(100% - 24px));
+  bottom: calc(50% + 14px);
+}
+#app .walk-help-card {
+  margin-left: auto;
+  width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  color: var(--text);
+  background-color: color-mix(in srgb,var(--panel-raised) 94%, transparent);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px #0004, inset 0 0 0 2px #0002;
+  padding: 9px 11px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+#app .walk-help-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  color: var(--accent);
+  text-shadow: 0 1px 2px #000a;
+  font-size: 14px;
+}
+#app .walk-help-top button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 25px;
+  height: auto;
+  padding: 3px 7px;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--button);
+  border: 1px solid var(--frame, var(--border));
+  box-shadow: var(--key-face, none);
+  pointer-events: auto;
+}
+#app .walk-help-top button:hover {border-color:var(--accent)}
+#app .walk-help-top kbd {color:var(--accent-soft);font:bold 13px/1.1 monospace}
+#app .walk-help-card p {
+  margin: 8px 0 0;
+  padding: 7px 8px;
+  background: var(--inset);
+  border-left: 2px solid var(--accent);
+  color: var(--text);
+  line-height:1.55;
+  font-size:13px;
+}
+#app .walk-help-card dl {
+  display: block;
+  margin: 6px 0 0;
+  background: color-mix(in srgb, var(--inset) 66%, transparent);
+  padding-inline: 6px;
+  font-size: inherit;
+}
+#app .walk-help-card dl div {
+  display:grid;
+  grid-template-columns: minmax(96px, 40%) minmax(0, 1fr);
+  align-items:baseline;
+  gap:8px;
+  padding:4px 1px;
+  border-bottom:1px solid color-mix(in srgb,var(--border) 50%, transparent);
+}
+#app .walk-help-card dl div:last-child {border:0}
+@media (prefers-reduced-motion: no-preference) {
+  #app .walk-help-card:not(.folded) {animation: walk-help-in 0.15s ease-out}
+  @keyframes walk-help-in {
+    from {opacity:0;transform:translateX(6px)}
+  }
+}
+#app .walk-help-card dt {color:var(--accent-soft);font-weight:700;overflow-wrap:anywhere}
+#app .walk-help-card dd {margin:0;text-align:left}
+#app .walk-help-card.folded {width:max-content; padding:0; border-top-width:1px}
+#app .walk-help-card.folded :is(strong,p,dl) {display:none}
+@container walk-help (height < 470px) {
+  #app .walk-help-card dl div {padding-block:2px}
+}
+@container walk-help (height < 400px) {
+  #app .walk-help-card dl div:nth-child(n+9) {display:none}
+}
+@container walk-help (height < 330px) {
+  #app .walk-help-card dl div:nth-child(n+7) {display:none}
+}
+@container walk-help (height < 279px) {
+  #app .walk-help-card dl div:nth-child(n+4) {display:none}
+}
+@container walk-help (height < 225px) {
+  #app .walk-help-card {padding:6px}
+  #app .walk-help-card p {margin-top:4px;padding:4px 6px}
+  #app .walk-help-card dl div:nth-child(n+3) {display:none}
+}
+@container walk-help (height < 171px) {
+  #app .walk-help-card dl {display:none}
+}
+@container walk-help (height < 124px) {
+  #app .walk-help-card p {display:none}
+}
+
+#app .edit-dialog.edit-keys[open] {
+  width:min(500px,94vw);max-height: min(760px,90dvh);
+  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;
+}
+.edit-keys .key-list {overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+.edit-keys .key-list>div {display:grid;align-items:center;grid-template-columns:1fr minmax(100px,42%);gap:6px;padding:5px 0;border-top:1px solid var(--line)}
+.edit-keys .key-status {min-height:3.1em;font-size:13px}
+.edit-keys .key-footer {display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+#app .edit-dialog.edit-keys button:is([aria-pressed=true],.primary:enabled){background:var(--accent);color:var(--primary-text)}
+#app .edit-dialog.edit-keys button:hover {border-color:var(--accent)}
+#app .edit-dialog.edit-keys button:disabled {opacity:.55}

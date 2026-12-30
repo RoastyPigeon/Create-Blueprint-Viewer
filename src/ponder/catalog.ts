@@ -1,0 +1,178 @@
+export const catalog = [
+  {
+    id: 'redstone',
+    question: '拉杆怎么锁住旁边的漏斗？',
+    summary: '沿信号线看拉杆如何隔着石头控制漏斗，再调节测重压力板，比较两种信号的强度。',
+    name: '红石 · 模拟输入',
+    goal: '调信号强度，查控制对象与隔块供电',
+  },
+  {
+    id: 'power',
+    question: '冲压机接上动力会怎样？',
+    summary: '给空轴口接上模拟动力，改变转速和转向，观察传动线、箭头和应力需求。',
+    name: '动力',
+    goal: '找轴口，接入转速，对比应力与转向',
+  },
+  {
+    id: 'transport',
+    question: '物品从箱子出来，下一站是哪？',
+    summary: '沿着箭头找出两个出口，辨认可能掉落物品的虚线，再看看管道里的流向。',
+    name: '物流',
+    goal: '沿容器追线，分清物品出口与管道流向',
+  },
+  {
+    id: 'dynamic',
+    question: '谁先经过，谁就先工作吗？',
+    summary: '组装一排机械手，比较移动时的先后和同一刻内的处理顺序，再看看它们共用的库存。',
+    name: '动态结构',
+    goal: '组装、工作次序与共享库存',
+  },
+  {
+    id: 'efficiency',
+    question: '一台机器每分钟能做多少？',
+    summary: '在「彩虹调试 → 效率」给图中的冲压机选配方，对比单台和整组的产量。',
+    name: '效率',
+    goal: '已知设备，在彩虹调试查单机和整组产量',
+  },
+  {
+    id: 'repair',
+    question: '传送带在转，冲压机为什么不动？',
+    summary: '沿动力线找到断开的地方，给冲压机补上马达，再检查两路动力。',
+    name: '冲压线排障',
+    goal: '找出没转的那一路，修复并试机',
+  },
+  {
+    id: 'view',
+    question: '怎样找到藏在里面的传动杆？',
+    summary: '剖开蓝图看内部，按名称定位传动杆，再把切掉的层和隐藏的方块恢复。',
+    name: '查看',
+    goal: '剖切、定位与恢复视图',
+  },
+  {
+    id: 'edit',
+    question: '放错方块怎么改？',
+    summary: '先放安山机壳，再旋转已有的传动杆，试试吸取、替换和撤销。',
+    name: '方块编辑',
+    goal: '放置、旋转、替换与撤销',
+  },
+  {
+    id: 'batch',
+    question: '怎么只换地板，保留机器？',
+    summary: '框选整台机器，只替换指定材料，再用撤销和重做检查这一批改动。',
+    name: '批量编辑',
+    goal: '框选与指定替换',
+  },
+  {
+    id: 'copy',
+    question: '怎样把一段机器排成一整列？',
+    summary: '从机器中截取一片，观察镜像后的方向和粘贴范围，再一次放下多份。',
+    name: '复制改装',
+    goal: '切片、镜像、堆叠与撤回',
+  },
+  {
+    id: 'recipe',
+    question: '做六个拉杆，要准备哪些材料？',
+    summary: '在配方树里给木棍换做法，比较直接拿现成的和自己制作时需要的原料。',
+    name: '配方树',
+    goal: '一次备料、换做法与直接提供',
+  },
+  {
+    id: 'rate',
+    question: '每分钟做 120 个铁板，设备够吗？',
+    summary: '在配方树中设定目标产量和转速，算出要用多少台冲压机、图里还缺几台。',
+    name: '生产规划',
+    goal: '已知目标产量，在配方树算还缺几台',
+  },
+  {
+    id: 'links',
+    question: '哪些设备在同一个仓储网络里？',
+    summary: '先按颜色和编号找出同网的仓储链接站，再切到「机器目标」，看动力臂从哪拿、往哪放。',
+    name: '特殊链接',
+    goal: '查看仓储网络和动力臂取放点',
+  },
+  {
+    id: 'walk',
+    question: '怎样走进蓝图搭机器？',
+    summary: '选落脚点，跟着右侧提示随身选材，学会放一格或一次铺满一片地板。',
+    name: '漫游编辑',
+    goal: '选落脚点、随身选材与批量放置',
+  },
+  {
+    id: 'project',
+    question: '改到一半，怎么留到下次？',
+    summary: '回看操作历史，分清浏览器里的暂存和能带进游戏的蓝图文件。',
+    name: '工程管理',
+    goal: '核对历史、暂存和导出区别',
+  },
+  {
+    id: 'signals',
+    name: '信号源与受控端',
+    question: '红石线要从哪里看起？',
+    summary: '找到金色信号源，跟着箭头看拉杆、石头和漏斗怎样接在一起。',
+    goal: '读懂金色标记、强度条和箭头',
+  },
+  {
+    id: 'dust',
+    name: '衰减与中继',
+    question: '为什么两条线的末端强度不一样？',
+    summary: '比较两路相同的输入，在其中一路用中继器恢复强度，再试一次低强度供电。',
+    goal: '跟踪红石粉逐格衰减与中继放大',
+  },
+  {
+    id: 'trace',
+    name: '双向追线',
+    question: '怎么从停机的漏斗找到控制它的开关？',
+    summary: '从受控设备向上查来路，再从拉杆向下找控制对象，在信息卡中解除锁定。',
+    goal: '从负载反查，再沿信号方向核对',
+  },
+  {
+    id: 'interlock',
+    name: '红石与传动',
+    question: '拉杆能让哪一端停转？',
+    summary: '用拉杆切换离合器，来回查看红石和动力两种视图，找出停下的支路。',
+    goal: '用红石切断或恢复动力',
+  },
+  {
+    id: 'diagnostic',
+    name: '双源排障',
+    question: '关了一边，灯为什么还亮着？',
+    summary: '在同一段红石粉两端分别施加信号，找出另一侧的供电，再让灯只受一端控制。',
+    goal: '从两路输入找出真正供电的一侧',
+  },
+  {
+    id: 'labels',
+    name: '标记与隐藏',
+    question: '只留一个机械手的编号怎么做？',
+    summary: '分别切换组装、边框和工作编号，试着只显示想看的机械手。',
+    goal: '单独控制工作元件的标注',
+  },
+  {
+    id: 'spacing',
+    name: '紧凑扩建',
+    question: '复制两格机器，为什么中间隔了一大片空地？',
+    summary: '在同一条传送带上加装冲压机。先裁掉选区内多余的空气，再用零间隔把机器排在一起。',
+    goal: '缩小选区，连排冲压机和马达',
+  },
+  {
+    id: 'custom',
+    name: '自定动力',
+    question: '预设里没有想试的转速怎么办？',
+    summary: '选一处空轴口，自行输入转速，切换方向，再移除临时动力源。',
+    goal: '自由输入转速、换向与清除',
+  },
+] as const;
+export type Topic = (typeof catalog)[number]['id'];
+export const volumes: { name: string; pages: Topic[] }[] = [
+  { name: '查看与链接', pages: ['view', 'links'] },
+  { name: '编辑搭建', pages: ['edit', 'batch', 'copy', 'spacing', 'walk', 'project'] },
+  { name: '动力', pages: ['power', 'custom', 'repair'] },
+  { name: '物流与动态结构', pages: ['transport', 'dynamic', 'labels'] },
+  { name: '红石', pages: ['signals', 'redstone', 'dust', 'trace', 'interlock', 'diagnostic'] },
+  { name: '配方与生产', pages: ['recipe', 'efficiency', 'rate'] },
+];
+export function availableVolumes(phone: boolean) {
+  return phone ? volumes.map((v) => ({ ...v, pages: v.pages.filter((id) => id !== 'walk') })) : volumes;
+}
+export function volumeOf(id: Topic, phone = false) {
+  return availableVolumes(phone).find((v) => v.pages.includes(id))!;
+}

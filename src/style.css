@@ -1,0 +1,21 @@
+/* Preserve cascade order: workbench overrides base, recipe views refine both. */
+@import './styles/classic.css';
+@import './styles/base.css';
+@import './styles/workbench.css';
+@import './styles/recipe-book.css';
+@import './styles/recipe-tree.css';
+@import './styles/appearance.css';
+@import './styles/blueprint.css';
+@import './styles/brass.css';
+@import './styles/casings.css';
+@import './styles/controls.css';
+@import './styles/layout.css';
+@import './styles/details.css';
+@import './styles/recipe-controls.css';
+@import './styles/efficiency.css';
+@import './styles/editor.css';
+@import './styles/project-dialogs.css';
+@import './styles/ponder.css';
+@import './styles/motion.css';
+@import './styles/feedback.css';
+@import './styles/phone.css';

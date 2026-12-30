@@ -1,0 +1,1536 @@
+/* Tutorials keep the workbench in place, including the player's casing colours. */
+#settings #settings-keys.ponder-entry:focus {
+  position: relative;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+#settings-keys .ponder-entry-arrow {
+  position: absolute;
+  top: 50%;
+  right: calc(50% + 50px);
+  transform: translateY(-50%);
+  width: 34px;
+  height: 22px;
+}
+.ponder-entry-arrow, .ponder-arrow {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ponder-enter .ponder-arrow-body {
+    animation: ponder-point 0.76s ease-in-out 3;
+  }
+  .ponder-scrubbing .ponder-arrow-body {
+    animation: none;
+  }
+  @keyframes ponder-point {
+    0%, 100% { transform: translateY(0); }
+    45% { transform: translateY(6px); }
+  }
+}
+#app #empty #ponder-start {
+  display: block;
+  max-width: 100%;
+  white-space: normal;
+  margin: 6px auto;
+  padding: 9px 18px;
+}
+:root[data-theme] #app header button#ponder-open {
+  padding-inline: 10px;
+}
+@media (min-width: 901px) and (max-width: 1160px) {
+  #app > header .brand small,
+  #app > header .brand .mark,
+  #app header .appearance span {
+    display: none;
+  }
+  #app > header .brand {
+    width: auto;
+  }
+  #app > header {
+    gap: 5px;
+  }
+  #app header #settings-open {
+    width: 132px;
+  }
+}
+@media (min-width: 781px) and (max-width: 900px) {
+  #app header #settings-open {
+    width: 92px;
+  }
+  #app header .header-actions {
+    gap: 4px;
+  }
+}
+dialog.ponder-home,
+dialog.ponder-reset,
+dialog.ponder-host {
+  padding: 0;
+  color: var(--text);
+  margin: auto;
+  overflow: auto;
+  border: 0;
+  max-width: none;
+  max-height: none;
+}
+.ponder-home::backdrop,
+.ponder-reset::backdrop,
+.ponder-host::backdrop {
+  background: var(--scrim);
+}
+dialog.ponder-home,
+dialog.ponder-reset,
+.ponder-guide-card,
+.ponder-player {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  box-shadow:
+    0 8px 30px #0007,
+    inset 0 0 0 3px #0002;
+  border-radius: var(--radius);
+  color: var(--text);
+}
+dialog.ponder-home, dialog.ponder-reset {
+  padding: 20px;
+  width: min(610px, 94vw);
+  max-height: 90dvh;
+}
+.ponder-heading,
+.ponder-line,
+.ponder-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ponder-heading {
+  justify-content: space-between;
+  font-size: 19px;
+}
+.ponder-heading button {
+  font-size: 13px;
+}
+.ponder-actions {
+  flex-wrap: wrap;
+}
+.ponder-categories {
+  margin-bottom: 10px;
+  gap: 5px;
+}
+.ponder-categories button[aria-pressed='true'] {
+  color: var(--accent-soft);
+  border-color: var(--accent);
+  background: var(--field);
+}
+.ponder-topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.ponder-topics button {
+  text-align: left;
+  min-height: 40px;
+}
+.ponder-hero {
+  padding: 18px;
+  margin-top: 14px;
+  border-left: 3px solid var(--accent);
+  background:
+    linear-gradient(115deg, var(--field) 48%, transparent),
+    repeating-linear-gradient(-45deg, transparent 0 10px, #ffffff0b 10px 12px), var(--panel-raised);
+}
+.ponder-hero h2 {
+  font-size: 20px;
+  margin: 4px 0;
+}
+.ponder-hero small,
+.ponder-line strong,
+.ponder-guide-card strong {
+  color: var(--accent-soft);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.ponder-hero p,
+.ponder-guide-card p {
+  margin: 6px 0 14px;
+  line-height: 1.65;
+}
+.ponder-actions .primary {
+  background: var(--accent);
+  color: var(--primary-text);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.ponder-actions .primary:hover {
+  filter: brightness(1.14);
+}
+dialog.ponder-host {
+  background: transparent;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+}
+.ponder-host iframe {
+  border: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ponder-stage,
+.ponder-guide,
+.ponder-guide-out,
+.ponder-shade {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10000;
+}
+.ponder-shade {
+  position: absolute;
+  /* Each fixed tutorial root is a stacking context. Dim its backdrop, never its own
+     panels, targets or labels, regardless of which player inserts the mask last. */
+  z-index: -1;
+  color: var(--accent);
+}
+.ponder-scroll-cue {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border: 1px solid #ffca55;
+  border-radius: 5px;
+  color: #ffe29d;
+  background: #161d23;
+  box-shadow: 0 2px 6px #0009;
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.ponder-scroll-cue svg {
+  width: 25px;
+  height: 34px;
+}
+.ponder-scroll-cue[data-direction='下'] svg {
+  transform: rotate(180deg);
+}
+.ponder-guide-card,
+.ponder-player {
+  position: absolute;
+  pointer-events: auto;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94%, 470px);
+  padding: 14px 16px;
+}
+.ponder-guide-card {
+  max-height: calc(100dvh - 108px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ponder-guide-card:has(.ponder-actions > button:first-child:not([hidden]):nth-last-child(6)) {
+  width: min(94%, 540px);
+}
+.ponder-guide-card :is(.ponder-return-step,.ponder-locate-target) {
+  display: block;
+  margin: 0 0 10px;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.ponder-guide-card :is(.ponder-return-step,.ponder-locate-target)[hidden] { display: none; }
+.ponder-inspect:not([hidden]) {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.ponder-inspect[hidden] { display: none; }
+.ponder-inspect small { font-size: 12px; color: var(--accent-soft); }
+.ponder-cut-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 13px;
+}
+.ponder-cut-row button {
+  min-height: 28px;
+  font-size: 13px;
+  padding: 4px 8px;
+  max-width: 100%;
+}
+.ponder-cut-row button:last-child { margin-left: auto; }
+/* Keep the centre of a short viewport free for a head-on look at the target. */
+@media (max-height: 620px) {
+  .ponder-guide-card:has(.ponder-inspect:not([hidden])) {
+    width: min(94%, 630px);
+    padding: 8px 12px;
+    max-height: 40dvh;
+  }
+  .ponder-guide-card.above:has(.ponder-inspect:not([hidden])) { top: 6px; }
+  .ponder-guide-card:has(.ponder-inspect:not([hidden])) p {
+    line-height: 1.45;
+    margin: 4px 0;
+    padding: 4px 8px;
+  }
+  .ponder-inspect:not([hidden]) { gap: 4px; margin-bottom: 5px; }
+}
+@media (min-width: 735px) and (max-height: 470px) {
+  .ponder-guide-card:has(.ponder-inspect:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    width: min(96%, 840px);
+  }
+  .ponder-guide-card:has(.ponder-inspect:not([hidden])) .ponder-actions {
+    grid-area: 1 / 2 / 4 / 3;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    align-content: center;
+  }
+  .ponder-guide-card:has(.ponder-inspect:not([hidden])) .ponder-actions button:nth-last-child(2) { margin: 0; }
+  .ponder-guide-card:has(.ponder-inspect:not([hidden])) .ponder-actions button:nth-child(3):nth-last-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+.ponder-guide-card .export-steps {
+  padding-inline-start: 1.6em;
+  margin: 6px 0 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ponder-guide-card .export-steps li + li { margin-top: 5px; }
+.ponder-guide-card .export-steps li::marker {
+  color: var(--accent-soft);
+  font-weight: 700;
+}
+.ponder-guide-card.above {
+  top: 18px;
+  bottom: auto;
+}
+.ponder-line {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ponder-line strong {
+  flex-shrink: 0;
+}
+.ponder-note {
+  flex: 1;
+}
+.ponder-line button,
+.ponder-actions > * {
+  font-size: 13px;
+  flex-shrink: 0;
+  padding: 6px 10px;
+}
+
+
+.ponder-ticks {
+  display: flex;
+  gap: 3px;
+}
+.ponder-ticks button {
+  flex-basis: 0;
+  min-width: 0;
+  padding: 4px 0;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root .ponder-player .ponder-track input[type='range'] {
+  display: block;
+  appearance: none;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  outline-offset: 0;
+  height: 18px;
+  cursor: ew-resize;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  accent-color: var(--accent);
+}
+.ponder-track input::-webkit-slider-runnable-track {
+  height: 8px;
+  background: linear-gradient(to right, var(--active-face) var(--played, 0%), var(--inset) 0);
+  border: 1px solid var(--frame, var(--border));
+  box-shadow: inset 0 1px #0006;
+}
+:root[data-theme] .ponder-player .ponder-track input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -5px;
+  width: 15px;
+  height: 16px;
+  background: var(--thumb, var(--accent));
+  border-radius: var(--radius);
+  border: 1px solid var(--frame, var(--border));
+  box-shadow: inset 1px 1px #fff5;
+}
+.ponder-track input:focus:not(:focus-visible) {
+  outline: none;
+}
+.ponder-track input::-moz-range-track {
+  background: var(--inset);
+  height: 7px;
+}
+.ponder-track input::-moz-range-progress {
+  background: var(--active-face);
+  height: 7px;
+}
+:root[data-theme] .ponder-player .ponder-track input[type='range']::-moz-range-thumb {
+  background: var(--thumb, var(--accent));
+  border-radius: var(--radius);
+}
+.ponder-player.practice .ponder-track,
+.ponder-player.practice .ponder-actions :is(select, small, button:nth-child(2)) {
+  display: none;
+}
+.ponder-player small {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.ponder-target {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: crosshair;
+  width: 42px;
+  height: 42px;
+  border: 2px solid #ffdc83;
+  border-radius: 50%;
+  background: #fbc04c2b;
+  box-shadow:
+    0 0 0 4px #120d0555,
+    0 0 18px #ffba39aa;
+}
+.ponder-target::after {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: auto;
+  background: #fff6c0;
+  border-radius: 50%;
+}
+.workshop .ponder-target.block-aim:not([hidden]) {
+  width: 16px;
+  height: 16px;
+  min-width: 0;
+  min-height: 0;
+  border: 2px solid #fff3bd;
+  box-shadow: 0 0 0 2px #26160099;
+  background: #8f55049c;
+}
+.ponder-target:hover {
+  background: #ffbd4150;
+  border-color: white;
+}
+.ponder-pointer {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  transform-origin: 0 0;
+  filter: drop-shadow(0 1px 2px black);
+  color: #fff;
+}
+.ponder-pointer::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 26px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 60%, 58% 60%, 85% 94%, 64% 100%, 39% 65%, 6% 92%);
+}
+.ponder-pointer .ponder-key {
+  position: absolute;
+  white-space: nowrap;
+  left: 20px;
+  top: 18px;
+  background: #161a1ff5;
+  color: #fff;
+  padding: 3px 7px;
+  border-radius: 4px;
+}
+.ponder-pointer.resting {
+  opacity: 0;
+}
+.ponder-pulse {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #ffe49e;
+  opacity: 0;
+}
+.ponder-pointer.clicked.ponder-enter .ponder-pulse {
+  animation: ponder-pulse 0.54s ease-out;
+}
+.ponder-pointer.clicked.ponder-enter::before {
+  transform-origin: 0 0;
+  animation: ponder-press 0.28s ease;
+}
+@keyframes ponder-pulse {
+  from {
+    opacity: 1;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 0;
+    transform: scale(4);
+  }
+}
+@keyframes ponder-press {
+  45% {
+    transform: scale(0.74);
+  }
+}
+.ponder-pointer.clicked {
+  color: #ffe195;
+}
+.ponder-pointer.clicked .ponder-key {
+  background: #ffdb8c;
+  color: #191b1d;
+}
+.ponder-player select {
+  width: 72px;
+  min-width: 0;
+  max-width: 72px;
+}
+
+:root[data-theme] .ponder-shell button:is([aria-pressed='true'], [aria-current='step']) {
+  background: var(--active-face);
+  color: var(--primary-text);
+  box-shadow:
+    inset 1px 2px #0003,
+    inset -1px -1px #fff5;
+}
+:root[data-theme] .ponder-shell button:active {
+  box-shadow: var(--pressed);
+}
+.ponder-heading {
+  margin: -20px -20px 0;
+  padding: 11px 18px;
+  color: var(--title-ink, var(--text));
+}
+.ponder-guide-card strong,
+.ponder-line strong {
+  background: var(--field);
+  padding: 5px 8px;
+  border-left: 3px solid var(--accent);
+}
+.ponder-player .ponder-line,
+.ponder-guide-card p {
+  background: color-mix(in srgb, var(--field) 86%, transparent);
+  padding: 6px 8px;
+}
+.ponder-player .ponder-line {
+  padding-left: 0;
+}
+.ponder-callouts {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: #ffda81;
+  filter: drop-shadow(0 1px 2px #090c12);
+}
+.ponder-callouts [role="button"] :is(rect, text) {
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+}
+.ponder-callouts [role="button"]:is(:hover, :focus-visible) rect {
+  fill: #563810;
+  stroke-width: 2;
+}
+.ponder-callouts [role="button"]:is(:hover, :focus-visible) text {
+  fill: #fff8dc;
+}
+.ponder-callouts path {
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+.ponder-callouts rect {
+  fill: #16212b;
+  stroke: currentColor;
+}
+.ponder-callouts text {
+  fill: currentColor;
+  font-size: 14px;
+  font-weight: bold;
+}
+.ponder-face path,
+.ponder-callouts path {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ponder-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: #ffce6442;
+  stroke: #ffde84;
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 1px #200e05);
+}
+.ponder-target:not([hidden]) {
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.ponder-host:has(> .ponder-intro:not(.leaving)) > iframe {
+  opacity: 0;
+}
+.ponder-host:has(> .ponder-intro) > .ponder-stage,
+.lesson-preparing .ponder-stage {
+  visibility: hidden;
+}
+.ponder-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 10001;
+  display: grid;
+  place-items: safe center;
+  padding: 14px;
+  overflow: auto;
+}
+.ponder-intro-card {
+  position: relative;
+  width: min(548px, 100%);
+  text-align: center;
+  padding: clamp(18px, 3vw, 30px);
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow:
+    0 16px 64px #0008,
+    inset 0 0 0 3px #0002;
+  overflow: hidden;
+}
+@media (max-width: 880px) {
+  .ponder-intro {
+    padding: 12px;
+  }
+  .ponder-intro-card {
+    padding: 16px;
+  }
+}
+.ponder-intro-head,
+.ponder-intro-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ponder-intro-head {
+  justify-content: center;
+  color: var(--accent-soft);
+  letter-spacing: 0.08em;
+}
+.ponder-layers {
+  position: relative;
+  height: 28px;
+  width: 29px;
+  color: var(--accent);
+}
+.ponder-layers i {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 17px;
+  height: 17px;
+  transform: translateY(6px) scaleY(0.52) rotate(45deg);
+  border: 2px solid;
+  background: var(--panel-raised);
+}
+.ponder-layers i:nth-child(2) {
+  transform: scaleY(0.52) rotate(45deg);
+}
+.ponder-layers i:last-child {
+  transform: translateY(-6px) scaleY(0.52) rotate(45deg);
+  background: currentColor;
+}
+.ponder-intro-card h2 {
+  display: block;
+  margin: clamp(8px, 2vw, 18px) 0 10px;
+  line-height: 1.38;
+  font-size: clamp(21px, 3.8vw, 27px);
+  text-wrap: balance;
+}
+.ponder-intro-card p {
+  line-height: 1.8;
+  text-wrap: balance;
+  margin: 0 0 22px;
+  font-size: 16px;
+}
+.ponder-intro-actions {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  flex-wrap: wrap;
+}
+.ponder-intro-actions span {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ponder-intro-actions button {
+  padding: 7px 14px;
+}
+.ponder-intro-meter {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--field);
+}
+.ponder-intro-meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+@media (max-width: 440px) {
+  .ponder-intro-actions span {
+    width: 100%;
+  }
+  .ponder-intro-actions button {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ponder-intro-meter {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ponder-host > iframe {
+    transition: opacity 0.26s ease;
+  }
+  .ponder-intro-card {
+    animation: ponder-arrive 0.32s ease-out;
+  }
+  @keyframes ponder-arrive {
+    from {
+      translate: 0 10px;
+    }
+  }
+  body:not(.lesson-preparing) > .ponder-stage .ponder-player,
+  .ponder-host:not(:has(> .ponder-intro)) > .ponder-stage .ponder-player {
+    animation: ponder-reveal 0.24s ease-out;
+  }
+  .ponder-intro:not(.scene-ready) .ponder-layers i {
+    animation: ponder-stack 1.2s ease-in-out infinite;
+  }
+  .ponder-intro:not(.scene-ready) .ponder-layers i:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .ponder-intro:not(.scene-ready) .ponder-layers i:last-child {
+    animation-delay: 0.24s;
+  }
+  @keyframes ponder-stack {
+    0%,
+    65%,
+    100% {
+      translate: 0;
+    }
+    30% {
+      translate: 0 -4px;
+    }
+  }
+
+}
+#app header #ponder-open:hover {
+  color: var(--accent-soft);
+  background: var(--field);
+}
+.ponder-guide-card .ponder-actions button:nth-last-child(2) {
+  margin-left: auto;
+}
+.ponder-guide-card .ponder-actions button {white-space: nowrap}
+@media (max-width: 520px) {
+  .ponder-guide-card .ponder-actions {display: grid; grid-template-columns: repeat(2, 1fr)}
+  .ponder-guide-card .ponder-actions button:nth-last-child(2) {margin-left: 0}
+  .ponder-guide-card .ponder-actions button:nth-child(3):nth-last-child(3) {grid-column: 1 / -1}
+}
+.edit-simple #app :is(#edit-history, #edit-save, #edit-keys),
+.edit-simple #app .view-toolbar .tool-group[aria-label='显示']:not(:has([aria-pressed='true'])) {
+  display: none;
+}
+.edit-simple #app .edit-head small {
+  font-size: 12px;
+}
+#app .view-toolbar #edit-more {
+  white-space: nowrap;
+}
+.in-lesson:not(.lesson-challenge) #app .belt-guide {
+  bottom:auto; top:24%; z-index:7;
+}
+.in-lesson #resource-banner {
+  display: none;
+}
+.in-lesson #app {
+  user-select: none;
+}
+/* The lesson owns the title strip. Keep its space so the scene does not jump. */
+.in-lesson:not(.lesson-challenge) #app > header > *,
+.lesson-challenge #app > header :is(.header-actions, #close) {
+  visibility: hidden;
+}
+/* The hidden actions would still occupy a second header row on narrow screens. */
+@media (max-width: 780px) {
+  .lesson-challenge #app > header {grid-template-columns: auto minmax(0, 1fr) auto}
+  .lesson-challenge #app header .header-actions {display: none}
+  .lesson-challenge #app header .view-tools {grid-column: 3}
+  .lesson-challenge #app header #blueprint-title:not([hidden]) {grid-row: 1}
+}
+.ponder-guide-card summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+@media (max-width: 780px) {
+  .ponder-home .ponder-topics {grid-template-columns: 1fr}
+  .ponder-actions {gap: 5px}
+  .ponder-player .ponder-actions small {display: none}
+}
+@media (prefers-reduced-motion: reduce) {
+  .ponder-pointer {
+    transition: none;
+  }
+}
+
+.ponder-courses {
+  display: grid;
+  gap: 6px;
+  padding: 5px;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  scrollbar-color: var(--muted) var(--inset);
+}
+.ponder-volume summary {
+  cursor: pointer;
+  padding: 8px 10px;
+  background: var(--field);
+  border-left: 3px solid var(--border);
+}
+.ponder-volume[open] summary,
+.ponder-volume summary:hover {
+  border-color: var(--accent);
+}
+.ponder-volume summary small {
+  float: right;
+  margin-left: 6px;
+}
+.ponder-volume summary small {
+  display: inline;
+}
+.ponder-volume > div button.ponder-solve {
+  color: var(--accent-soft);
+}
+@media (max-width: 520px) {
+  .ponder-volume > div {
+    flex-wrap: wrap;
+  }
+  .ponder-volume > div > div {
+    flex-basis: 100%;
+  }
+}
+.ponder-pages,
+.ponder-goals:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.docked .ponder-pages button:first-child {
+  margin-right: auto;
+}
+.ponder-player .ponder-pages button {
+  min-height: 28px;
+  padding: 3px 8px;
+}
+.ponder-field input {
+  width: 5em;
+  padding: 4px;
+  background: var(--field);
+  color: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+.ponder-goals span {
+  background: var(--inset);
+  padding: 4px 8px;
+  font-size: 14px;
+  border: 1px solid var(--border);
+}
+.ponder-condition i {
+  display: inline-block;
+  width: 1em;
+  font-style: normal;
+}
+.ponder-goals .met {
+  color: var(--text);
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+}
+#app :is(#selection-signal, .signal-source-list) label.signal-setting {
+  display: grid;
+  grid-template-columns: max-content minmax(44px, 1fr) 2ch;
+  align-items: center;
+  gap: 6px;
+}
+#app label.signal-setting input {
+  width: 100%;
+  min-width: 0;
+}
+.ponder-volume > div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 9px;
+  background: var(--panel);
+  box-shadow: inset 0 1px #ffffff18;
+  border-left: 3px solid color-mix(in srgb, var(--active-face) 54%, var(--panel));
+}
+.ponder-volume > div:is(:hover, :focus-within) {
+  background: color-mix(in srgb, var(--active-face) 9%, var(--panel));
+  border-left-color: var(--active-face);
+}
+.ponder-courses strong {
+  color: var(--accent-soft);
+}
+.ponder-home h3 {
+  font-size: 14px;
+  background: var(--field);
+  border-left: 3px solid var(--accent);
+  color: var(--text);
+  padding: 6px 9px;
+  margin: 14px 0 6px;
+}
+.ponder-home .ponder-course-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  padding-block: 4px;
+}
+.ponder-course-title button.ponder-clear-records {
+  font-size: 12px;
+  min-height: 28px;
+  padding: 4px 8px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+dialog.ponder-reset {width: min(390px, 92vw);}
+.ponder-reset p {line-height: 1.65; margin: 15px 0;}
+.ponder-reset .ponder-actions {justify-content: flex-end;}
+:root[data-theme] .ponder-home .ponder-courses button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 34px;
+  white-space: nowrap;
+}
+:root[data-theme] .ponder-home button.ponder-watch {
+  background: var(--accent);
+  color: var(--primary-text);
+  box-shadow:
+    inset 2px 2px #fff5,
+    inset -2px -3px #58320355;
+}
+:root[data-theme] .ponder-home button.ponder-try,
+:root[data-theme] .ponder-player button.ponder-mode {
+  border-color: var(--active-face);
+  background: var(--field);
+  color: var(--active-face);
+}
+.ponder-watch::before,
+.ponder-try::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+}
+.ponder-try::before {
+  clip-path: polygon(
+    0 100%,
+    7% 69%,
+    66% 10%,
+    90% 34%,
+    31% 93%,
+    0 100%,
+    7% 69%,
+    77% 0,
+    100% 23%,
+    90% 34%,
+    66% 10%,
+    7% 69%
+  );
+}
+:root[data-theme] .ponder-shell button:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 1px;
+}
+.ponder-player .ponder-actions,
+.ponder-guide-card .ponder-actions {
+  background: color-mix(in srgb, var(--inset) 90%, transparent);
+  padding: 6px;
+  border-top: 1px solid var(--border);
+}
+:root[data-theme] .ponder-player .ponder-ticks button[aria-current='step'] {
+  background: var(--active-face);
+  color: var(--primary-text);
+  font-weight: 700;
+}
+@media (max-width: 520px) {
+  .ponder-volume > div {
+    padding: 7px 5px;
+    gap: 4px;
+  }
+  :root[data-theme] .ponder-home .ponder-courses button {
+    padding: 6px;
+    gap: 3px;
+  }
+  .ponder-watch::before,
+  .ponder-try::before {
+    display: none;
+  }
+  .ponder-volume > div > div {
+    min-width: 0;
+  }
+}
+.ponder-volume > div > div {
+  flex: 1;
+  font-size: 14px;
+}
+.ponder-courses small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.ponder-courses button {
+  padding: 7px 9px;
+}
+/* Keep the selected bearing and motion controls without covering the actors. */
+:is([data-workshop='dynamic'],[data-workshop='labels']):not(.lesson-challenge) #selection-card:not([hidden]) {
+  padding-bottom: 0;
+  height: auto !important;
+  min-height: 0 !important;
+}
+:is([data-workshop='dynamic'],[data-workshop='labels']):not(.lesson-challenge) :is(#selection-content,#resize-selection) {
+  display: none;
+}
+
+
+.workshop [hidden] {
+  display: none !important;
+}
+.ponder-earned {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  box-shadow:
+    0 5px 0 #0005,
+    0 12px 30px #0005;
+  padding: 10px 20px;
+  animation: ponder-award 2.25s both;
+}
+.ponder-earned b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffd381;
+  color: #53361b;
+  font-size: 23px;
+  box-shadow:
+    inset 0 0 0 3px #ffe7ad,
+    0 0 0 2px #845228;
+  animation: ponder-medal 0.55s ease-out;
+}
+@keyframes ponder-award {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20%) scale(0.86);
+  }
+  14%,
+  82% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -78%);
+  }
+}
+@keyframes ponder-medal {
+  0% {
+    transform: scale(0.5) rotate(-35deg);
+  }
+  55% {
+    transform: scale(1.14) rotate(6deg);
+    box-shadow: 0 0 0 9px #ffda8c55;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ponder-earned,
+  .ponder-earned b,
+  .ponder-pointer.clicked.ponder-enter::before,
+  .ponder-pointer.clicked.ponder-enter .ponder-pulse {
+    animation: none;
+  }
+}
+/* Keep the original workbench full-size. Only the explanatory bubble follows
+   the task. Playback and navigation share a fixed anchor in the viewport. */
+.ponder-player:not(.docked) {
+  --row-height: 30px;
+  --bar-padding: 7px;
+  position: absolute;
+  inset: auto 0 8px;
+  margin-inline: auto;
+  transform: none;
+  width: min(610px, calc(100% - 16px));
+  padding: 5px var(--bar-padding) 3px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'actions pages' 'track track';
+  gap: 3px 8px;
+}
+.ponder-player:not(.docked).practice {
+  padding-bottom: 5px;
+  row-gap: 0;
+}
+.ponder-player:not(.docked) .ponder-line {
+  position: fixed;
+  inset: 7px 10px auto;
+  padding: 0;
+  gap: 5px;
+  font-size: 14px;
+  line-height: 1.5;
+  pointer-events: none;
+  background: none;
+}
+.ponder-player:not(.docked) .ponder-line strong {
+  margin-right: auto;
+  padding: 5px 9px;
+  background: var(--field);
+  box-shadow: 0 2px 5px #0005;
+}
+.ponder-player:not(.docked) .ponder-line button {pointer-events: auto}
+.ponder-player:not(.docked) .ponder-note {
+  position: fixed;
+  left: var(--tip-x, 12px);
+  top: var(--tip-y, 58px);
+  width: max-content;
+  max-width: min(334px, calc(100vw - 24px));
+  padding: 8px 12px;
+  color: var(--text);
+  background: var(--dark-overlay);
+  border: 1px solid #ffd374;
+  border-left: 3px solid #ffd374;
+  border-radius: 3px;
+  box-shadow: 0 3px 9px #0007;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-align: start;
+  pointer-events: none;
+}
+.ponder-player:not(.docked) .ponder-extra:not([hidden]) {
+  color: var(--accent-soft);
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.ponder-leader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: #ffd374;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px #000b);
+}
+.ponder-leader circle {fill: #fff4c5}
+.workshop.ponder-challenge .ponder-leader {display:none}
+@media (prefers-reduced-motion: no-preference) {
+  .ponder-leader .ponder-enter path {animation: ponder-draw 180ms ease-out}
+}
+
+.ponder-track {
+  grid-area: track;
+  position: relative;
+  display: grid;
+  grid-template-rows: 20px 18px;
+  margin: 0 1px;
+}
+.ponder-seek-notice:not([hidden]) {
+  position:absolute;
+  bottom:calc(100% + 8px);
+  left:50%;
+  transform:translateX(-50%);
+  padding:5px 10px;
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--accent);
+  pointer-events:none;
+  white-space:nowrap;
+  font-size:13px;
+  box-shadow:0 2px 6px #0007;
+}
+.ponder-player:not(.docked) .ponder-ticks button {
+  padding: 0 2px;
+  line-height: 1.2;
+  min-height: 0;
+}
+.ponder-player:not(.docked) .ponder-actions {
+  grid-area: actions;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.ponder-player:not(.docked) .ponder-pages {
+  grid-area: pages;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.ponder-player:not(.docked) :is(.ponder-pages, .ponder-actions) {
+  gap: 4px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.ponder-player:not(.docked) :is(.ponder-line, .ponder-actions, .ponder-pages) > :is(button, select) {
+  height: var(--row-height);
+  min-height: 0;
+  padding: 3px 7px;
+  font-size: 13px;
+}
+.ponder-player:not(.docked) .ponder-actions select {
+  padding-right: 18px;
+  width: 82px;
+}
+.ponder-player:not(.docked) :is(.ponder-actions, .ponder-pages) small {
+  font-size: 12px;
+  padding: 0 2px;
+}
+.ponder-player:not(.docked) .ponder-actions small {margin:0}
+.ponder-player:not(.docked) .ponder-actions > * {min-width:0}
+.ponder-stage:not(.workshop) .ponder-player {width: min(468px, calc(100% - 16px))}
+.in-lesson:not(.lesson-challenge) #app dialog[open] {
+  inset-block: 44px var(--lesson-inset, 0px);
+  max-height: calc(100dvh - 48px - var(--lesson-inset, 0px));
+}
+.in-lesson:not(.lesson-challenge) #app .overlay-legends {
+  bottom:max(42px, var(--lesson-overlap, 0px));
+}
+.in-lesson:not(.lesson-challenge) #app .walk-hud {
+  bottom: max(10px, var(--lesson-inset, 0px));
+}
+.ponder-player :is(.ponder-actions, .ponder-pages) button svg {display: none}
+.ponder-player:not(.docked) .ponder-pages button:has(svg),
+.ponder-player:not(.docked, .practice) .ponder-actions button:has(svg) {
+  width: 31px;
+  padding: 0;
+  font-size: 0;
+  align-items: center;
+  justify-content: center;
+}
+.ponder-player:not(.docked) .ponder-pages button:has(svg):not([hidden]),
+.ponder-player:not(.docked, .practice) .ponder-actions button:has(svg):not([hidden]) {
+  display: inline-flex;
+}
+.ponder-player:not(.docked) .ponder-pages button svg,
+.ponder-player:not(.docked, .practice) .ponder-actions button svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  pointer-events: none;
+}
+@media (min-width: 621px) and (max-width: 1199px) {
+  .workshop .ponder-player:not(.docked) {
+    width: clamp(460px, calc(100% - 560px), 535px);
+  }
+  .ponder-player:not(.docked) .ponder-pages small span {display:none}
+}
+@media (max-width: 1039px) {
+  .ponder-player:not(.docked) .ponder-actions small {display:none}
+}
+@media (max-width: 900px) {
+  .in-lesson:not(.lesson-challenge) #app .rt-sum {
+    scroll-padding-bottom:var(--lesson-overlap, 0px);
+    padding-bottom:calc(12px + var(--lesson-overlap, 0px));
+  }
+}
+@media (max-width: 620px) {
+  .ponder-player:not(.docked) {
+    --row-height: 28px;
+    grid-template-columns: 1fr;
+    grid-template-areas: 'actions' 'track' 'pages';
+    row-gap: 3px;
+  }
+  .ponder-player:not(.docked) .ponder-line {inset: 5px 7px auto; font-size: 12px}
+  .ponder-player:not(.docked) .ponder-line strong {padding: 4px}
+  .ponder-player:not(.docked) .ponder-note {font-size: 13px; padding: 5px 8px}
+  .ponder-player:not(.docked) :is(.ponder-line, .ponder-actions, .ponder-pages) > button {
+    font-size:12px;
+    padding-inline: 5px;
+  }
+  .ponder-player:not(.docked) .ponder-actions {justify-content: center; gap: 3px}
+  .ponder-player:not(.docked) .ponder-pages {justify-content: center}
+  .ponder-player:not(.docked) .ponder-line strong {min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+  .ponder-player:not(.docked) .ponder-ticks button {flex: 1 1 0 !important; font-size: 11px}
+}
+
+/* Tutorial overlays only. Keep the projected coordinates in sync with the scene. */
+.ponder-challenge .ponder-shade > rect,
+.ponder-face path:not(.lit),
+.ponder-stage :is(.ponder-pointer, .ponder-target)[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+.ponder-host.leaving::backdrop {
+  background: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ponder-host::backdrop {
+    transition: background-color 0.14s ease-out;
+  }
+  .ponder-guide-card,
+  .ponder-guide .ponder-shade,
+  body:not(.lesson-preparing) > .ponder-stage .ponder-shade,
+  .ponder-host:not(:has(> .ponder-intro)) > .ponder-stage .ponder-shade {
+    animation: ponder-reveal 0.2s ease-out;
+  }
+  .ponder-shade,
+  .ponder-shade > rect,
+  .ponder-face path {
+    transition: opacity 0.15s ease-out;
+  }
+  .ponder-shade .ponder-enter,
+  .ponder-callouts .ponder-enter {
+    animation: ponder-reveal 0.16s ease-out;
+  }
+  .ponder-callouts .ponder-enter path {
+    stroke-dasharray: 1 1;
+    animation: ponder-draw 0.28s ease-out;
+  }
+  .ponder-callouts .ponder-enter :is(text, rect) {
+    animation: ponder-label 0.18s 0.075s ease-out backwards;
+  }
+  .ponder-stage .ponder-pointer {
+    transition:
+      top 0.52s cubic-bezier(0.35, 0.05, 0.21, 1),
+      left 0.52s cubic-bezier(0.35, 0.05, 0.21, 1),
+      opacity 0.16s,
+      display 0.16s allow-discrete;
+  }
+  .ponder-stage .ponder-pointer.tracking {
+    transition-property: opacity, display;
+    transition-duration: 0.16s;
+  }
+  .ponder-pointer .ponder-key {
+    transition:
+      background-color 0.11s,
+      color 0.11s;
+  }
+  .ponder-target {
+    transition:
+      opacity 0.15s,
+      display 0.15s allow-discrete;
+  }
+  @starting-style {
+    .ponder-stage :is(.ponder-pointer, .ponder-target):not([hidden]),
+    .ponder-player .ponder-actions > button:not([hidden]) {
+      opacity: 0;
+    }
+  }
+  @keyframes ponder-reveal {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes ponder-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes ponder-label {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+.ponder-scrubbing :is(.ponder-pointer, .ponder-pulse, .ponder-target, .ponder-face path),
+.ponder-scrubbing .ponder-pointer::before,
+.ponder-scrubbing .ponder-pointer .ponder-key {
+  transition: none !important;
+  animation: none !important;
+}
+
+.ponder-feedback {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  outline: 2px solid var(--accent);
+  border-radius: 4px;
+}
+
+/* A compact task list keeps the lower legends and their reset buttons accessible. */
+.ponder-stage.workshop.ponder-challenge .ponder-player.docked {
+  overflow:auto;
+  top:var(--task-top);
+  bottom:auto;
+  left:auto;
+  right:12px;
+  transform:none;
+  width:min(310px,calc(100% - 24px));
+  max-height:var(--task-height);
+  box-sizing:border-box;
+  padding:10px 12px;
+  overscroll-behavior:contain;
+  font-size:13px;
+  text-align:left;
+}
+.ponder-challenge .docked .ponder-line {
+  display:flex; flex-wrap:wrap; align-items:center; gap:5px;
+  padding:0; margin:0; background:none; border:0;
+}
+.ponder-challenge .docked .ponder-line strong {
+  font-size:14px; flex:1 1 95px; min-width:0; white-space:normal; line-height:1.4; text-wrap:balance;
+  word-break:keep-all; overflow-wrap:anywhere; padding-inline:6px;
+}
+.lesson-challenge #app .workspace :is(#view-compass,.viewport-hint) {
+  translate:calc(-1 * var(--task-hud-shift,0px)) 0;
+}
+.ponder-challenge .docked .ponder-line button {padding:3px 6px; min-height:26px; font-size:12px}
+.ponder-challenge .docked .ponder-line .ponder-note {
+  order:5; flex:1 0 100%; padding:6px 0; line-height:1.55; max-height:none; font-size:13px;
+}
+.ponder-challenge .docked .ponder-extra:not([hidden]) {
+  display:block;
+  margin-top:4px;
+  padding-left:8px;
+  border-left:2px solid var(--accent);
+  color:var(--accent);
+  font-size:inherit;
+}
+.ponder-challenge .docked .ponder-goals {
+  display:grid; grid-template-columns:1fr; gap:4px; margin:2px 0 10px; padding:0;
+}
+.ponder-challenge .docked .ponder-goals span {display:block; line-height:1.45; padding:4px 7px; white-space:normal; font-size:13px}
+.ponder-challenge .docked .ponder-goals strong {display:none}
+/* While the crosshair owns the mouse, keep the goal and live checklist
+   readable. The player actions return with the pointer. */
+:fullscreen body:has(#walk-mode[aria-pressed=true]) > .ponder-challenge .docked :is(.ponder-actions,.ponder-pages) {
+  display: none;
+}
+.ponder-challenge .docked .ponder-count {display:inline; color:var(--accent); font-size:13px; font-weight:700; white-space:nowrap}
+.ponder-challenge .docked .ponder-actions, .ponder-challenge .docked .ponder-pages {
+  display:flex; flex-wrap:wrap; justify-content:flex-start; gap:5px; align-items:center; margin:6px 0 0;
+}
+.ponder-challenge .docked .ponder-actions {
+  --row-height:auto;
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+}
+.ponder-challenge .docked .ponder-actions > button {grid-column:span 2}
+.ponder-challenge .docked .ponder-actions > button.ponder-check-action {grid-column:span 3}
+
+.ponder-challenge .docked :is(.ponder-actions,.ponder-pages) button {padding:4px 7px;min-height:27px;font-size:12px;flex:1 1 auto;}
+
+.ponder-challenge .docked .ponder-pages small {display:block; order:4;flex-basis:100%;text-align:right; font-size:12px}
+.ponder-stage.workshop.ponder-challenge .ponder-player.folded {padding:6px 9px}
+.ponder-challenge .docked.folded :is(.ponder-note,.ponder-actions,.ponder-goals,.ponder-pages) {display:none}
+.ponder-challenge .docked.folded .ponder-line strong {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.ponder-challenge .docked .ponder-goals .met {color:var(--accent); font-weight:bold}
+
+.ponder-challenge .docked .ponder-goals b {font-weight:inherit}
+.ponder-challenge .docked .ponder-goals span.ponder-answer {
+  display:flex; align-items:center; justify-content:space-between; gap:6px; grid-column:1/-1;
+  border-inline-start:3px solid var(--accent); padding:3px 6px;
+}
+.ponder-challenge .docked .ponder-field {display:flex; align-items:center; gap:5px; margin:0}
+.ponder-challenge .docked .ponder-field input {background:var(--field);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);width:78px; min-width:0; min-height:26px; padding:2px 6px}
+.ponder-challenge .docked .ponder-field input::placeholder {color:var(--text);opacity:.8}
+.ponder-challenge .docked .ponder-answer.awaiting input,
+.ponder-challenge .docked .ponder-field input[aria-invalid=true] {outline:2px solid var(--accent);outline-offset:1px}
+.lesson-challenge #app .workspace.rt-open .view-toolbar {visibility:hidden}
+.lesson-challenge #app .workspace.rt-open .rt-panel {right:var(--task-space,0px)}
+.ponder-challenge .docked [hidden] {display:none!important}
+
+/* Keep the questions, inputs and navigation together above the viewer footer. */
+@media (max-height:640px) {
+  .ponder-stage.workshop.ponder-challenge .ponder-player.docked:not(.folded) {padding:6px 9px}
+  .ponder-challenge .docked .ponder-line {gap:3px}
+  .ponder-challenge .docked .ponder-line strong {font-size:13px; padding:3px 5px}
+  .ponder-challenge .docked .ponder-line .ponder-note {padding:3px 0; line-height:1.4}
+  .ponder-challenge .docked .ponder-goals {gap:3px; margin:2px 0 4px}
+  .ponder-challenge .docked .ponder-goals span {padding:2px 6px; line-height:1.38}
+  .ponder-challenge .docked .ponder-actions, .ponder-challenge .docked .ponder-pages {gap:4px; margin-top:4px; padding:4px}
+  .ponder-challenge .docked .ponder-actions {display:flex}
+  .ponder-challenge .docked .ponder-actions button {padding-inline:4px}
+  .ponder-challenge .docked .ponder-goals:has(.ponder-answer) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .ponder-challenge .docked .ponder-goals:has(.ponder-answer) span {
+    display:flex; align-items:center; align-self:stretch; text-wrap:balance; font-size:12px; padding:2px 4px;
+  }
+  .ponder-challenge .docked .ponder-goals span:nth-of-type(odd):has(+.ponder-answer) {grid-column:1/-1}
+  .ponder-challenge .docked .ponder-goals span.ponder-answer {grid-column:1/-1}
+  .ponder-challenge .docked .ponder-pages small span {display:none}
+  .ponder-challenge .docked .ponder-pages small {flex:0 0 auto; order:0}
+}
+@media (max-width:780px) and (max-height:550px) {
+  .ponder-stage.workshop.ponder-challenge .ponder-player.docked:not(.folded) {
+    width:min(340px,calc(100% - 24px)); padding:4px 7px;
+  }
+  .ponder-challenge .docked .ponder-goals:has(.ponder-answer) span:is(:nth-of-type(odd):has(+.ponder-answer),.ponder-answer) {grid-column:auto}
+  .ponder-challenge .docked .ponder-field input {width:46px}
+  .ponder-challenge .docked .ponder-line .ponder-note {font-size:12px}
+  .ponder-challenge .docked :is(.ponder-actions,.ponder-pages) {padding:2px; margin-top:2px}
+}
