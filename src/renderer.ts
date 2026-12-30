@@ -238,11 +238,16 @@ export class Viewer {
     this.corner = corner;
     this.requestDraw();
   }
+  private configureOutput() {
+    // Three recreates WebGLBackground on restore. The scene intentionally has no
+    // background of its own; all UI themes share this opaque viewport color.
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.setClearColor(0x151d25, 1);
+  }
   constructor(private host: HTMLElement, renderer: THREE.WebGLRenderer, readonly textureSources = new TextureSources()) {
     this.renderer = renderer;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer:coarse)').matches ? 1.5 : 2));
-    this.renderer.setClearColor(0x151d25);
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.configureOutput();
     this.leaders = new LeaderLayer(
       host,
       (b) => this.select(b, undefined, [], true, true),
@@ -394,6 +399,7 @@ export class Viewer {
   private frame = 0;
   private suspended = false;
   suspendDrawing(suspended: boolean) {
+    if (this.suspended && !suspended) this.configureOutput();
     this.suspended = suspended;
     if (suspended && this.frame) {
       cancelAnimationFrame(this.frame);
