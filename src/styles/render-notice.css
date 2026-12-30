@@ -1,0 +1,108 @@
+body.render-unavailable #app > main {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+body.render-unavailable #app > main > .workspace {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+}
+body.render-unavailable
+  #app
+  :is(main > aside, #side-handle, #recent-list, .workspace > :not(#render-notice)) {
+  visibility: hidden;
+  pointer-events: none;
+}
+body.render-unavailable #app :is(main > aside, #side-handle, #recent-list) {
+  display: none;
+}
+body.render-unavailable #app #status {
+  color: inherit;
+  font-weight: bold;
+}
+body.render-unavailable.working #app > header {
+  pointer-events: auto;
+  opacity: 1;
+}
+body.render-unavailable #settings :is(label:has(#preset), #version, #instance, #resources, #retry-catalog) {
+  display: none;
+}
+body.render-unavailable #settings > .hint {
+  padding: 0 12px;
+  line-height: 1.55;
+}
+#render-notice:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: clamp(8px, 3vw, 30px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  line-height: 1.6;
+  text-align: left;
+}
+#render-notice > div {
+  margin: auto;
+  width: min(100%, 530px);
+  min-width: 0;
+  padding: clamp(14px, 3vw, 24px);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+#render-notice h2 {
+  font-size: clamp(18px, 3.8vw, 22px);
+  color: var(--accent-soft);
+  margin: 0 0 8px;
+}
+#render-notice ol {
+  padding-left: 1.5em;
+  margin: 12px 0 18px;
+}
+#render-notice p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+#render-notice p:empty {
+  display: none;
+}
+#render-notice .render-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#render-notice button {
+  min-height: 38px;
+  padding: 6px 12px;
+}
+#render-notice details {
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+#render-notice summary {
+  cursor: pointer;
+  color: var(--accent-soft);
+}
+#render-notice pre {
+  user-select: text;
+  white-space: pre-wrap;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+body.render-unavailable #app > footer {
+  display: flex;
+  min-height: fit-content;
+}
+body.render-unavailable #app #stats {
+  display: none;
+}
+body.render-unavailable.phone #app #projects-open {
+  display: none;
+}

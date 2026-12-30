@@ -238,7 +238,11 @@ export class Viewer {
     this.corner = corner;
     this.requestDraw();
   }
-  constructor(private host: HTMLElement, readonly textureSources = new TextureSources()) {
+  constructor(private host: HTMLElement, renderer: THREE.WebGLRenderer, readonly textureSources = new TextureSources()) {
+    this.renderer = renderer;
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer:coarse)').matches ? 1.5 : 2));
+    this.renderer.setClearColor(0x151d25);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.leaders = new LeaderLayer(
       host,
       (b) => this.select(b, undefined, [], true, true),
@@ -253,14 +257,6 @@ export class Viewer {
         else this.requestDraw();
       }
     );
-    this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: false,
-      powerPreference: 'high-performance',
-    });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer:coarse)').matches ? 1.5 : 2));
-    this.renderer.setClearColor(0x151d25);
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.append(this.renderer.domElement);
     this.scene.add(this.group, new THREE.HemisphereLight(0xe8f1ff, 0x646c75, 2.6));
     const light = new THREE.DirectionalLight(0xffefd8, 2);
@@ -277,6 +273,15 @@ export class Viewer {
       this.linkOverlay
     );
     this.ghostScene.add(this.ghostGroup, new THREE.HemisphereLight(0xe8f1ff, 0x646c75, 2.6), light.clone());
+    this.observer = new ResizeObserver(() => {
+      const { width, height } = host.getBoundingClientRect();
+      if (width < 1 || height < 1 || this.disposed) return;
+      this.renderer.setSize(width, height);
+      this.camera.aspect = width / height;
+      this.camera.updateProjectionMatrix();
+      this.draw();
+    });
+    this.observer.observe(host);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.stopNavigationBoost = installNavigationBoost(
       this.renderer.domElement,
@@ -300,15 +305,6 @@ export class Viewer {
       this.onImpactHover();
       this.requestDraw();
     });
-    this.observer = new ResizeObserver(() => {
-      const { width, height } = host.getBoundingClientRect();
-      if (width < 1 || height < 1 || this.disposed) return;
-      this.renderer.setSize(width, height);
-      this.camera.aspect = width / height;
-      this.camera.updateProjectionMatrix();
-      this.draw();
-    });
-    this.observer.observe(host);
     this.renderer.domElement.addEventListener('pointerdown', (e) => {
       this.cancelHover();
       this.onImpactHover();
@@ -396,6 +392,14 @@ export class Viewer {
     }
   }
   private frame = 0;
+  private suspended = false;
+  suspendDrawing(suspended: boolean) {
+    this.suspended = suspended;
+    if (suspended && this.frame) {
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+    }
+  }
   private frameDepth = 0;
   /** Do not submit intermediate clears, camera restores or half-built selections to the GPU. */
   async displayFrame(update: () => Promise<void>) {
@@ -408,14 +412,14 @@ export class Viewer {
   }
   /** One draw per frame while the camera moves, however many events moved it. */
   requestDraw() {
-    if (!this.frame)
+    if (!this.frame && !this.suspended && !this.disposed)
       this.frame = requestAnimationFrame(() => {
         this.frame = 0;
         this.draw();
       });
   }
   draw() {
-    if (this.frameDepth) return;
+    if (this.frameDepth || this.suspended) return;
     if (this.frame) {
       cancelAnimationFrame(this.frame);
       this.frame = 0;
@@ -1593,6 +1597,7 @@ export class Viewer {
     };
   }
   dispose() {
+    this.suspendDrawing(true);
     this.disposed = true;
     this.sceneOverlay?.dispose();
     this.clear();

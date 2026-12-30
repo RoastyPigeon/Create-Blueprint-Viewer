@@ -1,3 +1,4 @@
+import { deadline } from './session/deadline.ts';
 import type { CachedBase, CachedLayer } from './session/import-file.ts';
 import { fileBytes, resourceLimit as limit } from './session/file-bytes.ts';
 import { fingerprint as hash } from './session/fingerprint.ts';
@@ -27,7 +28,7 @@ async function response(url: string, timeout = 120000) {
   const r = await fetch(url, {
     cache: 'no-store',
     credentials: 'same-origin',
-    signal: AbortSignal.timeout(timeout),
+    signal: deadline(timeout),
   });
   if (!r.ok) throw new Error('无法读取内置资源（' + r.status + '）');
   return r;
@@ -51,7 +52,11 @@ function remoteFile({ name, url, size, sha256 }: RemoteFile): PresetResource {
   return { name, urls: [url], size, sha256 };
 }
 export function selectPreset(
-  profiles: (Profile & { resources: RemoteFile[]; language?: RemoteFile })[],
+  profiles: (Profile & {
+    blueprints?: Catalog['blueprints'];
+    resources: RemoteFile[];
+    language?: RemoteFile;
+  })[],
   id?: string
 ): Catalog {
   const p = profiles.find((item) => item.id === (id ?? 'mc1211')) ?? (id ? undefined : profiles[0]);
@@ -63,16 +68,43 @@ export function selectPreset(
     profiles: profiles.map(({ id, version }) => ({ id, version })),
     resources: p.resources.map(remoteFile),
     language: p.language && remoteFile(p.language),
-    blueprints: [],
+    // The hosted build can offer bundled examples. Never follow arbitrary URLs from a manifest.
+    blueprints: Array.isArray(p.blueprints)
+      ? p.blueprints.filter(
+          (item) => typeof item?.name === 'string' && /^\/blueprints\/[a-z0-9-]+\.nbt$/.test(item.url)
+        )
+      : [],
   };
 }
 export async function loadCatalog(id?: string): Promise<Catalog> {
-  if (hosted()) return selectPreset((await (await response('/presets.json', 12000)).json()).profiles, id);
-  const local = await (
-    await response('/api/catalog' + (id ? '?profile=' + encodeURIComponent(id) : '?default=latest'), 12000)
-  ).json();
+  const local: Catalog & { languageUrl?: string; languageRevision?: string } = hosted()
+    ? selectPreset((await (await response('/presets.json', 12000)).json()).profiles, id)
+    : await (
+        await response(
+          '/api/catalog' + (id ? '?profile=' + encodeURIComponent(id) : '?default=latest'),
+          12000
+        )
+      ).json();
   if (local.languageUrl)
     local.language = { name: '原版中文名称', urls: [local.languageUrl], revision: local.languageRevision };
+  const profile = (p: Profile) => typeof p?.id === 'string' && typeof p.version === 'string' && !!p.version;
+  const resource = (r: PresetResource) =>
+    typeof r?.name === 'string' &&
+    Array.isArray(r.urls) &&
+    r.urls.length &&
+    r.urls.every((url) => typeof url === 'string' && url);
+  if (
+    !profile(local) ||
+    !Array.isArray(local.profiles) ||
+    !local.profiles.every(profile) ||
+    !Array.isArray(local.resources) ||
+    !local.resources.length ||
+    !local.resources.every(resource) ||
+    (local.language && !resource(local.language)) ||
+    !Array.isArray(local.blueprints) ||
+    !local.blueprints.every((b) => typeof b?.name === 'string' && typeof b.url === 'string')
+  )
+    throw Error('内置资源清单格式异常，请重试。');
   return local;
 }
 

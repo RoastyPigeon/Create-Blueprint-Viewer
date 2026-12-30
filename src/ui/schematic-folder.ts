@@ -1,3 +1,4 @@
+import { openDatabase } from '../session/database.ts';
 // The handle stays in this browser. The local server never accepts a folder path.
 type Directory = FileSystemDirectoryHandle & {
   values(): AsyncIterableIterator<FileSystemDirectoryHandle | FileSystemFileHandle>;
@@ -8,12 +9,7 @@ const read = { mode: 'read' } as const;
 
 // One optional directory per resource profile, separate from saved blueprints.
 async function preference(profile: string, value?: Directory | null) {
-  const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open('create-viewer-folders', 1);
-    req.onupgradeneeded = () => req.result.createObjectStore('folders');
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => resolve(req.result);
-  });
+  const db = await openDatabase('create-viewer-folders', (db) => db.createObjectStore('folders'));
   try {
     return await new Promise<Directory | undefined>((resolve, reject) => {
       const tx = db.transaction('folders', value === undefined ? 'readonly' : 'readwrite');

@@ -67,7 +67,11 @@ import './style.css';
 import { lessonHost } from './ponder/bridge.ts';
 import { throughLayer } from './ponder/guide-inspection.ts';
 import { installPonder } from './ponder/entry.ts';
-import { Viewer } from './renderer.ts';
+import type { Viewer } from './renderer.ts';
+import { createViewer, monitorGraphics } from './scene/graphics.ts';
+import { deadline } from './session/deadline.ts';
+import { renderNotice } from './ui/render-notice.ts';
+import { installShortcutPanel } from './edit/shortcut-panel.ts';
 import { Resources } from './resources.ts';
 import { demo, isAir, visible, type Blueprint, type Block } from './blueprint.ts';
 import { plain } from './nbt.ts';
@@ -115,7 +119,67 @@ const text = (id: string, value: string) => {
 };
 const appearance = installAppearance();
 installInfoTips();
-const viewer = new Viewer($('viewport'), lessonHost?.textureSources);
+// The shell must remain usable even if the browser cannot create a single GPU context.
+let graphics: ReturnType<typeof monitorGraphics> | undefined;
+let feedbackInfo: (() => Record<string, string>) | undefined;
+let refreshKeys: (() => void) | undefined;
+let cacheChanged: (() => void) | undefined;
+let focusChanged: ((value: number) => void) | undefined;
+const shell = new AbortController();
+installAbout($<HTMLButtonElement>('about-open'), $<HTMLDialogElement>('about'));
+installShortcutPanel(shell.signal, () => refreshKeys?.());
+const notice = renderNotice(() => graphics ? graphics.retry() : startGraphics(), lessonHost?.exit);
+installFeedback(() => notice.fault ? notice.diagnostic() : feedbackInfo?.() ?? {});
+const importCache = installImportCache(!!lessonHost, () => cacheChanged?.());
+const settingsDialog = $<HTMLDialogElement>('settings');
+const openSettings = () => {
+  if (!settingsDialog.open) {
+    settingsDialog.showModal();
+    void importCache.inspect();
+  }
+};
+$('settings-open').onclick = openSettings;
+$('settings-close').onclick = () => settingsDialog.close();
+settingsDialog.addEventListener('click', (e) => {
+  if (e.target === settingsDialog) settingsDialog.close();
+});
+if (hosted()) text('stats', '设备内解析 · 不上传蓝图');
+const focusDistance = $<HTMLInputElement>('focus-distance');
+const focusKey = 'blueprint-viewer.focus-distance';
+try {
+  const saved = Number(preferences.getItem(focusKey));
+  if (Number.isInteger(saved) && saved >= Number(focusDistance.min) && saved <= Number(focusDistance.max))
+    focusDistance.value = String(saved);
+} catch {
+  /* The control also works when browser storage is unavailable. */
+}
+const updateFocusDistance = () => {
+  text('focus-distance-value', focusDistance.valueAsNumber + ' 格');
+  focusChanged?.(focusDistance.valueAsNumber);
+};
+updateFocusDistance();
+focusDistance.oninput = updateFocusDistance;
+focusDistance.onchange = () => {
+  try {
+    preferences.setItem(focusKey, focusDistance.value);
+  } catch {
+    /* Session-only setting. */
+  }
+};
+function startGraphics() {
+  const result = createViewer($('viewport'), lessonHost?.textureSources);
+  if (typeof result === 'string') {
+    notice.show(result);
+    lessonHost?.ready();
+    return;
+  }
+  notice.clear();
+  startWorkspace(result);
+}
+startGraphics();
+
+// Installed exactly once, after successful creation. Recovery reuses this entire workspace.
+function startWorkspace(viewer: Viewer) {
 const icons = new ItemIcons(viewer.renderer);
 const overview = overviewPanel($('summary'), $('diagnostics'), viewer, locateBlock);
 useBlockIcons(icons);
@@ -132,31 +196,11 @@ const session: {
 } = { dropped: [] };
 let bookAfterDrop: { view?: unknown; tree: boolean } | undefined,
   sessionReady = false;
-const importCache = installImportCache(!!lessonHost, () => saveSession());
-const focusDistance = $<HTMLInputElement>('focus-distance');
-const focusKey = 'blueprint-viewer.focus-distance';
-try {
-  const saved = Number(preferences.getItem(focusKey));
-  if (Number.isInteger(saved) && saved >= Number(focusDistance.min) && saved <= Number(focusDistance.max))
-    focusDistance.value = String(saved);
-} catch {
-  /* The control also works when browser storage is unavailable. */
-}
-const updateFocusDistance = () => {
-  viewer.focusDistance = focusDistance.valueAsNumber;
-  text('focus-distance-value', viewer.focusDistance + ' 格');
-};
-updateFocusDistance();
-focusDistance.oninput = () => {
-  updateFocusDistance();
+cacheChanged = () => saveSession();
+viewer.focusDistance = focusDistance.valueAsNumber;
+focusChanged = (value) => {
+  viewer.focusDistance = value;
   if (!walk.active) viewer.focus();
-};
-focusDistance.onchange = () => {
-  try {
-    preferences.setItem(focusKey, focusDistance.value);
-  } catch {
-    /* Session-only setting. */
-  }
 };
 const walk = installWalk(
   viewer,
@@ -349,7 +393,7 @@ const escape = (value: unknown) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!
   );
 function message(s: string) {
-  text('status', s);
+  notice.message(s);
 }
 /** Busy text; with `fraction` (0..1) also a progress bar. */
 function progress(s: string, fraction?: number) {
@@ -405,7 +449,7 @@ function testBlueprintButton() {
   return button;
 }
 async function get(url: string) {
-  const response = await fetch(url);
+  const response = await fetch(url, {signal: deadline(30000)});
   if (!response.ok) throw new Error(await response.text());
   return response;
 }
@@ -470,7 +514,9 @@ function showBlueprintList(catalog: Catalog) {
     $('schematics').append(button);
   }
 }
-async function refresh() {
+let catalogRevision = 0;
+async function refresh(initial = false) {
+  const revision = ++catalogRevision;
   const select = $<HTMLSelectElement>('preset'),
     loadButton = $<HTMLButtonElement>('instance'),
     retry = $<HTMLButtonElement>('retry-catalog');
@@ -479,9 +525,12 @@ async function refresh() {
   loadButton.disabled = true;
   retry.disabled = true;
   try {
-    showCatalog(await loadCatalog(chosen));
+    const result = await loadCatalog(chosen);
+    if (revision !== catalogRevision) return;
+    showCatalog(result);
     if (!$('recent-list').hidden) void scanFolder?.(catalog?.id);
   } catch (error) {
+    if (revision !== catalogRevision) return;
     retryProfile = chosen;
     catalog = undefined;
     const option = document.createElement('option');
@@ -493,17 +542,20 @@ async function refresh() {
         ? '无法连接本地查看器服务，请确认启动窗口仍在运行，恢复后点重试。'
         : '内置资源列表读取失败，请点重试。';
     text('version', reason + '仍可手动导入蓝图和资源。');
-    completionText = reason;
+    if (initial) message(reason);
+    else completionText = reason;
     text('folder', error instanceof Error ? error.message : '无法读取列表');
     text('schematics', '蓝图列表暂时不可用，可点击“导入文件”选择文件。');
     $('schematics').prepend(testBlueprintButton());
     retry.hidden = false;
   } finally {
-    updateQuickLoad();
-    select.disabled = !catalog;
-    loadButton.disabled = !catalog;
-    retry.disabled = false;
-    updateResourceBanner();
+    if (revision === catalogRevision) {
+      updateQuickLoad();
+      select.disabled = !catalog;
+      loadButton.disabled = !catalog;
+      retry.disabled = false;
+      updateResourceBanner();
+    }
   }
 }
 $('retry-catalog').onclick = () => task(refresh);
@@ -983,6 +1035,17 @@ const editor = installEditor($('block-palette'), {
     }
   },
   toggleSidebar: () => $('side-handle').click(),
+});
+refreshKeys = editor.refreshKeys;
+graphics = monitorGraphics(viewer, (fault) => {
+  if (!fault) return notice.clear();
+  if (walk.active) walk.stop();
+  const canExport = current && !lessonHost && (!current.fromScratch || current.blocks.length) &&
+    (current.dataVersion || resources.dataVersion);
+  notice.show(fault, canExport ? () => {
+    if (busy) return message('当前操作尚未完成，请稍后再导出。');
+    $('edit-download').click();
+  } : undefined);
 });
 walk.attach({
   simulation: () => shownStates,
@@ -2118,7 +2181,11 @@ async function loadBuiltInResources(profileId?: string, restoring = false, saved
     if (restoring && !catalog && prior) throw Error('资源清单暂不可用');
     const selected = restoring && catalog && catalog.id === id ? catalog : await loadCatalog(id);
     if (id && selected.id !== id) throw Error('内置资源版本与选择不符。');
-    if (selected !== catalog) showCatalog(selected);
+    if (selected !== catalog) {
+      ++catalogRevision;
+      showCatalog(selected);
+      $<HTMLButtonElement>('retry-catalog').disabled = false;
+    }
     version = selected.version;
     result = await loadLayers(selected, prior, apply, (name, i, count, got, size) => {
       const amount = got ? ' · ' + mb(got) + (size ? ' / ' + mb(size) : '') : '';
@@ -2266,8 +2333,7 @@ if (matchMedia('(pointer:coarse)').matches)
     '单指旋转 · 双指缩放和平移 · 轻点方块后，点信息卡的半虚线方块图标选择隐藏范围'
   );
 // Settings: resources, focus distance and the performance check.
-installAbout($<HTMLButtonElement>('about-open'), $<HTMLDialogElement>('about'));
-installFeedback(() => {
+feedbackInfo = () => {
   const panel = { kinetic: '彩虹调试', find: '查看', overview: '概览', recipes: '配方', blocks: '方块库' };
   return {
     minecraft: String(current?.dataVersion ?? '未指定'),
@@ -2276,15 +2342,7 @@ installFeedback(() => {
     size: current?.size.join(' × ') ?? '未打开',
     blocks: String(current?.blocks.length ?? 0),
   };
-});
-const settingsDialog = $<HTMLDialogElement>('settings');
-const openSettings = () => {
-  if (!settingsDialog.open) {
-    settingsDialog.showModal();
-    void importCache.inspect();
-  }
 };
-$('settings-open').onclick = openSettings;
 $('empty-resources').onclick = () => {
   if (resources.sources.length || !catalog) openSettings();
   else void task(() => loadBuiltInResources());
@@ -2314,16 +2372,11 @@ $('new-blueprint').onclick = () => {
   });
 };
 $('empty-open').onclick = () => $('recent-toggle').click();
-$('settings-close').onclick = () => settingsDialog.close();
-settingsDialog.addEventListener('click', (e) => {
-  if (e.target === settingsDialog) settingsDialog.close();
-});
 $('performance-check').addEventListener('click', () => settingsDialog.close(), { capture: true });
 applySideTabs();
 updateSliceModeLabels();
 viewMemoryNote();
 sourceInfo();
-if (hosted()) text('stats', '设备内解析 · 不上传蓝图');
 // The visit as it stands, kept for the "恢复上一次查看内容" question next time (not before that question is answered).
 function saveSession(withTools = false) {
   if (!sessionReady) return;
@@ -2374,6 +2427,8 @@ window.addEventListener('pagehide', (event) => {
   checkpoint();
   if (event.persisted) return;
   unloading = true;
+  shell.abort();
+  graphics?.dispose();
   lessonEvents?.abort();
   clearTimeout(viewTimer);
   viewer.controls.removeEventListener('change', queueView);
@@ -2519,7 +2574,11 @@ if (lessonHost && lessonEvents) {
     },
   });
   // A tab switch mid-recovery must not replace the saved visit with a half-loaded one.
-  void resumeLastVisit(task(refresh), {
+  // An optional catalog must not hold the header or feedback hostage on a slow network.
+  const catalogReady = refresh(true).then(() => {
+    if ($('status').textContent === '正在启动…') message('就绪');
+  });
+  void resumeLastVisit(catalogReady, {
     importCache, viewer, session, task, openBytes, message,
     work: editor.work,
     current: () => current,
@@ -2540,5 +2599,8 @@ if (lessonHost && lessonEvents) {
     resumeBook: recipeBook.resume,
     discard() { sessionReady = true; saveSession(); },
     report(note) { completionText = [completionText, note].filter(Boolean).join(' '); },
+  }).catch(() => {
+    message('未能恢复上次会话。可从本机草稿重新打开，或手动导入蓝图。');
   }).finally(() => { sessionReady = true; });
+}
 }

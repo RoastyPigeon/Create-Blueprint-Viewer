@@ -1,3 +1,4 @@
+import { openDatabase } from './session/database.ts';
 import { blueprintBytes, fileBytes, FileTooLarge } from './session/file-bytes.ts';
 import { localId } from './session/fingerprint.ts';
 
@@ -20,13 +21,8 @@ interface RecentBlueprint extends BlueprintSource {
 const storeName = 'blueprints';
 const limit = 5;
 
-async function database(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open('create-viewer-recent-blueprints', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(storeName, {keyPath:'id'});
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+function database() {
+  return openDatabase('create-viewer-recent-blueprints', db => db.createObjectStore(storeName, {keyPath:'id'}));
 }
 
 async function entries(): Promise<RecentBlueprint[]> {

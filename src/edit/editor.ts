@@ -1,5 +1,4 @@
 import { editAction, keyLabel } from './shortcuts.ts';
-import { installShortcutPanel } from './shortcut-panel.ts';
 import { installQuickRegion } from './quick-region.ts';
 import { installWorkbench } from './workbench.ts';
 import type { Vec } from './region.ts';
@@ -59,7 +58,6 @@ export function installEditor(host: HTMLElement, deps: EditorDeps) {
     palette.refreshKeys();
     region.refreshKeys();
   }
-  installShortcutPanel(lifetime.signal, refreshKeys);
   refreshKeys();
   installQuickRegion(deps, region, work, () => palette.selected, lifetime.signal);
   window.addEventListener(
@@ -95,6 +93,7 @@ export function installEditor(host: HTMLElement, deps: EditorDeps) {
   );
   return {
     work,
+    refreshKeys,
     quill: region.quill,
     reviewRegion: () => region.apply.click(),
     showHotbar: palette.showHotbar,

@@ -1,3 +1,4 @@
+import { openDatabase } from '../session/database.ts';
 import type { ViewState } from '../view-memory.ts';
 import type { EditHistory } from './history.ts';
 import { el } from '../ui/elements.ts';
@@ -22,25 +23,20 @@ export interface Project extends ProjectInfo {
 let connection: IDBDatabase | undefined;
 let opening: Promise<IDBDatabase> | undefined;
 function database() {
-  return (opening ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const open = indexedDB.open('blueprint-viewer-projects', 1);
-    open.onupgradeneeded = () => {
-      for (const store of ['info', 'projects']) open.result.createObjectStore(store);
-    };
-    open.onsuccess = () => {
-      const db = open.result;
-      const release = () => {
+  return (opening ??= openDatabase('blueprint-viewer-projects', (db) => {
+    for (const store of ['info', 'projects']) db.createObjectStore(store);
+  })
+    .then((db) => {
+      db.onversionchange = db.onclose = () => {
         if (connection === db) connection = undefined;
         db.close();
       };
-      db.onversionchange = db.onclose = release;
       connection = db;
-      resolve(db);
-    };
-    open.onerror = () => reject(open.error);
-  }).finally(() => {
-    opening = undefined;
-  }));
+      return db;
+    })
+    .finally(() => {
+      opening = undefined;
+    }));
 }
 async function access<T>(
   mode: IDBTransactionMode,

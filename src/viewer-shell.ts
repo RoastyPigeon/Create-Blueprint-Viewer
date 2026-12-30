@@ -275,7 +275,7 @@ export const viewerShell = `
     <p id="performance-result" class="hint">临时旋转当前结构，测量本次画面的流畅度；几秒后恢复视角。</p>
   </section>
 </dialog>
-<footer><span id="status" role="status" aria-live="polite">就绪</span><span id="stats">本地读取 · 不修改原文件</span>
+<footer><span id="status" role="status" aria-live="polite">正在启动…</span><span id="stats">本地读取 · 不修改原文件</span>
   <button id="projects-open" type="button" aria-haspopup="dialog">本机草稿</button><button id="feedback-open" type="button" aria-haspopup="dialog">反馈</button><button id="about-open" type="button" aria-haspopup="dialog">关于</button>
 </footer>
 <dialog id="about" aria-labelledby="about-title">

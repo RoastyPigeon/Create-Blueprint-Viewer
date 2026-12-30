@@ -16,7 +16,7 @@ const labels: Record<string, string> = {
   size: '蓝图尺寸',
   blocks: '方块数',
 };
-function browser() {
+export function browser() {
   const m =
     navigator.userAgent.match(/(Edg|Firefox|OPR)\/(\d+)/) ??
     navigator.userAgent.match(/(Chrome|Version)\/(\d+)/);

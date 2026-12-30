@@ -1,3 +1,4 @@
+import { deadline } from '../session/deadline.ts';
 import { preferences } from '../session/storage.ts';
 import {
   importSize,
@@ -12,11 +13,31 @@ import {
 const preference = 'viewer.cache-imports';
 const lock = 'blueprint-viewer-imports';
 
+// Bound only reads. Never let a delayed writer outlive its exclusive lock.
+async function cacheRead<T>(read: Promise<T>) {
+  let timer = 0;
+  try {
+    return await Promise.race([
+      read,
+      new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => reject(Error('本机缓存读取超时')), 5000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function installImportCache(temporary: boolean, changed: () => void) {
   const toggle = document.querySelector<HTMLInputElement>('#cache-imports')!;
   const label = document.getElementById('cache-imports-info')!;
   const clear = document.querySelector<HTMLButtonElement>('#cache-imports-clear')!;
-  const supported = !temporary && typeof navigator.storage?.getDirectory === 'function';
+  let supported = false;
+  try {
+    supported = !temporary && typeof navigator.storage?.getDirectory === 'function';
+  } catch {
+    // Some embedded browsers deny access to the storage getter itself.
+  }
   const enabled = () => supported && preferences.getItem(preference) !== 'off';
   let current: { id: string; size: number } | undefined;
   let notice = '';
@@ -39,11 +60,11 @@ export function installImportCache(temporary: boolean, changed: () => void) {
               : '已关闭，刷新后需要重新导入。');
   }
   async function exclusive<T>(action: (dir: FileSystemDirectoryHandle) => Promise<T>) {
-    const run = async () => action(await navigator.storage.getDirectory());
+    const run = async () => action(await cacheRead(navigator.storage.getDirectory()));
     pending++;
     paint();
     try {
-      return await (navigator.locks ? navigator.locks.request(lock, run) : run());
+      return await (navigator.locks ? navigator.locks.request(lock, { signal: deadline(5000) }, run) : run());
     } finally {
       pending--;
       paint();
@@ -55,7 +76,7 @@ export function installImportCache(temporary: boolean, changed: () => void) {
       await exclusive(async (dir) => {
         // A stale restore dialog must never erase a different tab's newer import.
         if (expected) {
-          const existing = await readImports(dir).catch(() => undefined);
+          const existing = await cacheRead(readImports(dir));
           if (existing && existing.id !== expected) {
             current = undefined;
             notice = '';
@@ -107,7 +128,8 @@ export function installImportCache(temporary: boolean, changed: () => void) {
       if (!supported || pending) return;
       try {
         await exclusive(async (dir) => {
-          const file = await readImports(dir);
+          const file = await cacheRead(readImports(dir));
+          notice = '';
           if (file?.id !== current?.id) current = undefined;
           otherSize = file && !current ? file.size : 0;
         });
@@ -121,7 +143,7 @@ export function installImportCache(temporary: boolean, changed: () => void) {
       if (!id || !enabled()) return;
       try {
         return await exclusive(async (dir) => {
-          const record = await readImports(dir);
+          const record = await cacheRead(readImports(dir));
           if (record?.id !== id || record.builtin !== builtin) return;
           current = { id, size: record.size };
           otherSize = 0;
@@ -129,7 +151,9 @@ export function installImportCache(temporary: boolean, changed: () => void) {
           return record;
         });
       } catch {
-        await forget(id);
+        // A temporary read or permission error must not erase the previous import.
+        notice = '本机缓存暂时无法读取，仍可手动导入资源。';
+        paint();
         return;
       }
     },
@@ -141,7 +165,7 @@ export function installImportCache(temporary: boolean, changed: () => void) {
           otherSize = 0;
           let files: File[] = [];
           if (!base && (retained.length || builtin) && current) {
-            const previous = await readImports(dir);
+            const previous = await cacheRead(readImports(dir));
             if (previous?.id === current.id && previous.builtin === builtin) {
               files = previous.files;
               base = previous.base;
